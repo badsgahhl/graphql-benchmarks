@@ -1,0 +1,140 @@
+diff --git a/src/Controller/ProfilerController.php b/src/Controller/ProfilerController.php
+index 9fb4fae7..230328b6 100644
+--- a/src/Controller/ProfilerController.php
++++ b/src/Controller/ProfilerController.php
+@@ -73,10 +73,14 @@ final class ProfilerController
+ 
+         $schemas = [];
+         $this->typeResolver->setIgnoreUnresolvableException(true);
+-        foreach ($this->requestExecutor->getSchemasNames() as $schemaName) {
+-            $schemas[$schemaName] = SchemaPrinter::doPrint($this->requestExecutor->getSchema($schemaName));
++        try {
++            foreach ($this->requestExecutor->getSchemasNames() as $schemaName) {
++                $schemas[$schemaName] = SchemaPrinter::doPrint($this->requestExecutor->getSchema($schemaName));
++            }
++        } finally {
++            // the type resolver is shared: a schema that cannot be printed must not leave it lenient for the next request
++            $this->typeResolver->setIgnoreUnresolvableException(false);
+         }
+-        $this->typeResolver->setIgnoreUnresolvableException(false);
+ 
+         return new Response($this->twig->render('@OverblogGraphQL/profiler/graphql.html.twig', [
+             'request' => $request,
+diff --git a/src/Definition/Builder/SchemaBuilder.php b/src/Definition/Builder/SchemaBuilder.php
+index 30daa597..c799dfff 100644
+--- a/src/Definition/Builder/SchemaBuilder.php
++++ b/src/Definition/Builder/SchemaBuilder.php
+@@ -29,6 +29,10 @@ final class SchemaBuilder
+             static $schema = null;
+             if (null === $schema) {
+                 $schema = $this->create($name, $queryAlias, $mutationAlias, $subscriptionAlias, $types);
++            } else {
++                // Asked again by a later request of a long-running process: the types this request loads
++                // belong to this schema, as they do when the schema is built (see create()).
++                $this->typeResolver->setCurrentSchemaName($name);
+             }
+ 
+             return $schema;
+diff --git a/src/Request/Executor.php b/src/Request/Executor.php
+index 85bf4a3a..6d990453 100644
+--- a/src/Request/Executor.php
++++ b/src/Request/Executor.php
+@@ -21,16 +21,24 @@ use Overblog\GraphQLBundle\Executor\ExecutorInterface;
+ use RuntimeException;
+ use Symfony\Component\EventDispatcher\EventDispatcherInterface;
+ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
++use Symfony\Contracts\Service\ResetInterface;
+ 
+ use function array_keys;
+ use function is_callable;
+ use function sprintf;
+ 
+-class Executor
++class Executor implements ResetInterface
+ {
+     public const PROMISE_ADAPTER_SERVICE_ID = 'overblog_graphql.promise_adapter';
+ 
+     private array $schemas = [];
++
++    /**
++     * The builders the schemas were declared with, and the schema each of them has built since the last reset.
++     *
++     * @var array<string, array{Closure, Schema|null}>
++     */
++    private array $schemaBuilders = [];
+     private EventDispatcherInterface $dispatcher;
+     private PromiseAdapter $promiseAdapter;
+     private ExecutorInterface $executor;
+@@ -62,6 +70,7 @@ class Executor
+     public function addSchemaBuilder(string $name, Closure $builder): self
+     {
+         $this->schemas[$name] = $builder;
++        $this->schemaBuilders[$name] = [$builder, null];
+ 
+         return $this;
+     }
+@@ -89,8 +98,12 @@ class Executor
+ 
+         $schema = $this->schemas[$name];
+         if (is_callable($schema)) {
++            $builder = $schema;
+             $schema = $schema();
+             $this->addSchema((string) $name, $schema);
++            if (isset($this->schemaBuilders[$name]) && $builder === $this->schemaBuilders[$name][0]) {
++                $this->schemaBuilders[$name][1] = $schema;
++            }
+         }
+ 
+         return $schema;
+@@ -202,8 +215,20 @@ class Executor
+         )->getResult();
+     }
+ 
++    /**
++     * Called between two requests of a long-running process (tag "kernel.reset").
++     *
++     * The schemas stay declared: a schema that came from a builder is handed back to its builder, which is
++     * asked again by the next request. A schema that was added as an instance, or that replaced the one
++     * of a builder, is kept as it is, since nothing could build it again.
++     */
+     public function reset(): void
+     {
+-        $this->schemas = [];
++        foreach ($this->schemaBuilders as $name => [$builder, $built]) {
++            if (null !== $built && ($this->schemas[$name] ?? null) === $built) {
++                $this->schemas[$name] = $builder;
++            }
++            $this->schemaBuilders[$name][1] = null;
++        }
+     }
+ }
+diff --git a/src/Resolver/TypeResolver.php b/src/Resolver/TypeResolver.php
+index 332bb580..2178aeed 100644
+--- a/src/Resolver/TypeResolver.php
++++ b/src/Resolver/TypeResolver.php
+@@ -13,10 +13,11 @@ use Overblog\GraphQLBundle\Definition\LazyFields;
+ use Overblog\GraphQLBundle\Event\Events;
+ use Overblog\GraphQLBundle\Event\TypeLoadedEvent;
+ use Symfony\Component\EventDispatcher\EventDispatcherInterface;
++use Symfony\Contracts\Service\ResetInterface;
+ 
+ use function sprintf;
+ 
+-class TypeResolver extends AbstractResolver
++class TypeResolver extends AbstractResolver implements ResetInterface
+ {
+     private array $cache = [];
+     private ?string $currentSchemaName = null;
+@@ -109,6 +110,12 @@ class TypeResolver extends AbstractResolver
+         return $type;
+     }
+ 
++    /**
++     * Called between two requests of a long-running process (tag "kernel.reset").
++     *
++     * Only the lookup cache is emptied. The types that were loaded stay loaded: a schema that outlives the
++     * request refers to them, and a type must exist once.
++     */
+     public function reset(): void
+     {
+         $this->cache = [];
