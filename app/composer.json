@@ -1,0 +1,19 @@
+{
+    "name": "bench/graphql-bundle-app",
+    "type": "project",
+    "license": "MIT",
+    "require": {
+        "php": ">=8.2",
+        "overblog/graphql-bundle": "@dev",
+        "symfony/console": "^7.4",
+        "symfony/framework-bundle": "^7.4",
+        "symfony/yaml": "^7.4"
+    },
+    "repositories": [
+        {"type": "path", "url": "/srv/bundle", "options": {"symlink": true}}
+    ],
+    "autoload": {"psr-4": {"App\\": "src/"}},
+    "config": {"optimize-autoloader": true, "sort-packages": true, "audit": {"block-insecure": false}},
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}

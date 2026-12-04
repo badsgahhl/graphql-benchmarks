@@ -1,0 +1,1 @@
+{"query": "query EntityList($limit: Int!) {\n  entity5List(limit: $limit, status: Published) {\n    id name summary score active status label\n    next { id name score status label }\n  }\n}\n", "variables": {"limit": 50}}

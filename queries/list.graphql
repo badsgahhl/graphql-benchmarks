@@ -1,0 +1,9 @@
+query Products($first: Int!) {
+  viewer { id name email }
+  products(first: $first) {
+    id sku name description price currency inStock rating tags
+    category { id name slug }
+    variants { id sku price stock attributes { name value } }
+    reviews(first: 2) { id rating title author { id name email } }
+  }
+}

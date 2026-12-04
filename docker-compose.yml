@@ -1,0 +1,74 @@
+# nginx -> PHP-FPM (unix socket) -> Symfony 7.4 + overblog/graphql-bundle
+#
+# The FPM services run the same app against different sources of the bundle:
+#   baseline  = bundle/baseline   (BASELINE_SRC)
+#   optimized = bundle/optimized  (OPTIMIZED_SRC)
+#   cached    = optimized + opt-in document cache (APCu)
+# Host networking + unix sockets keep docker-proxy/NAT out of the measurement.
+x-fpm: &fpm
+    image: gqlbundle-bench
+    build:
+        context: .
+        dockerfile: docker/Dockerfile
+        additional_contexts:
+            bundle: ${BUNDLE_BUILD_DIR:-./bundle/optimized}
+        network: host
+        args:
+            HTTPS_PROXY: ${HTTPS_PROXY:-}
+    network_mode: host
+
+x-env: &env
+    BENCH_FPM_CHILDREN: ${BENCH_FPM_CHILDREN:-4}
+    # yaml: catalog schema + BENCH_FILLER_TYPES filler types, attribute: BENCH_ENTITIES generated entities
+    BENCH_SCHEMA: ${BENCH_SCHEMA:-yaml}
+    BENCH_FILLER_TYPES: ${BENCH_FILLER_TYPES:-300}
+    BENCH_ENTITIES: ${BENCH_ENTITIES:-300}
+    BENCH_OPCACHE: ${BENCH_OPCACHE:-1}
+    BENCH_PRELOAD: ${BENCH_PRELOAD:-0}
+    BENCH_JIT: ${BENCH_JIT:-0}
+    BENCH_EXCIMER: ${BENCH_EXCIMER:-0}
+    # 0 = start with an empty var/cache: the first request builds the Symfony container
+    BENCH_WARMUP: ${BENCH_WARMUP:-1}
+
+services:
+    fpm-baseline:
+        <<: *fpm
+        environment:
+            <<: *env
+            BENCH_VARIANT: baseline
+        volumes:
+            - sock:/sock
+            - ./results/logs:/var/log/bench
+            - ${BASELINE_SRC:-./bundle/baseline/src}:/srv/bundle/src:ro
+
+    fpm-optimized:
+        <<: *fpm
+        environment:
+            <<: *env
+            BENCH_VARIANT: optimized
+        volumes:
+            - sock:/sock
+            - ./results/logs:/var/log/bench
+            - ${OPTIMIZED_SRC:-./bundle/optimized/src}:/srv/bundle/src:ro
+
+    fpm-cached:
+        <<: *fpm
+        environment:
+            <<: *env
+            BENCH_VARIANT: cached
+            BENCH_DOCUMENT_CACHE: "1"
+        volumes:
+            - sock:/sock
+            - ./results/logs:/var/log/bench
+            - ${OPTIMIZED_SRC:-./bundle/optimized/src}:/srv/bundle/src:ro
+
+    nginx:
+        image: nginx:1.29-alpine
+        network_mode: host
+        depends_on: [fpm-baseline, fpm-optimized, fpm-cached]
+        volumes:
+            - sock:/sock
+            - ./docker/nginx.conf:/etc/nginx/nginx.conf:ro
+
+volumes:
+    sock:

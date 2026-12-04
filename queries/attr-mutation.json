@@ -1,0 +1,1 @@
+{"query": "mutation Update($id: Int!, $input: Entity5Input!) {\n  updateEntity5(id: $id, input: $input) { id name summary active status }\n}\n", "variables": {"id": 3, "input": {"name": "Renamed", "summary": "Changed by the benchmark", "score": 4.5, "active": false, "status": "Archived", "relatedIds": ["1", "2"]}}}

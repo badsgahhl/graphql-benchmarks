@@ -1,0 +1,9 @@
+# Build context is the repository root; this file takes precedence over /.dockerignore for this Dockerfile.
+**/.git
+/bundle
+/results
+/app/var
+/app/src/GraphQL/Filler
+/app/src/GraphQL/Attr
+/app/config/graphql/generated.types.yaml
+/app/config/reference.php

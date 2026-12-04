@@ -1,0 +1,346 @@
+# Worklog
+
+Chronological notes of what was measured, changed and decided. Newest phase at the bottom.
+Raw numbers live in `results/`; this file records context so nothing gets lost between runs.
+
+## Phase 1 - request path with PHP-FPM (done)
+
+- Setup: nginx -> PHP-FPM 8.4 (unix socket, static 4 workers) -> Symfony 7.4, schema from YAML with
+  300 generated filler types. Variants: baseline (git worktree of 19d06d30), optimized, cached.
+- Measurement pitfalls found and fixed before trusting numbers:
+  - nginx `keepalive` + `fastcgi_keep_conn` towards FPM pinned workers -> 1 s latency outliers. Removed.
+  - Sequential A/B passes showed up to 20 % A/A difference. Variants are now interleaved in chunks
+    of 20 requests -> about +/-2 % A/A noise.
+  - Anything else running on the box (composer, phpunit) distorts results. Benchmarks run alone.
+- Profiling: excimer inside FPM (`BENCH_EXCIMER=1`), summaries with `scripts/profile.py` / `incl.py`.
+- Changes (commit d9cb9433): static class map loader on boot, lazy solution locator, lazy field
+  definitions, per-field micro paths, strict schema lookup, opt-in document cache.
+- Result (300 types, default runtime): -5..-15 % CPU, -26..-38 % peak heap; with document cache
+  -12..-37 % CPU. Details in README.md.
+- Dead end worth remembering: caching the parsed document as node objects is slower than parsing
+  (40 KB serialized for a 280 char query, token chain). Arrays via `AST::toArray` are ~8x faster.
+- Not run: phpstan (package could not be installed here), PHP 8.1 / Symfony 5.4 + 6.4 matrix.
+- Not pushed: no write access to overblog/GraphQLBundle. Commits exist locally + as patch file.
+
+## Phase 2 - container compile time and memory with many attribute classes
+
+Goal: reduce time and peak memory of building the Symfony container (cache warmup) when the
+schema is declared with a large number of PHP attribute classes (types, inputs, enums, providers
+with queries/mutations). Secondary: size of the dumped container and what it costs at runtime.
+
+### Setup (2026-12-04)
+
+- Repo moved: `origin` = fork badsgahhl/GraphQLBundle (push target), `upstream` = overblog (push
+  URL disabled on purpose). No PR towards upstream; at most a PR inside the fork.
+- Attribute schema generator: `app/bin/generate-attributes.php <entities>`. Per entity: 1 type
+  (9 property fields + 1 method field, mix of explicit and guessed types, one docblock-guessed
+  list), 1 PHP enum, 1 input, 1 provider (2 queries + 1 mutation, args guessed from type hints).
+  N entities = 4N+2 classes = 3N+2 GraphQL types. Switched with `BENCH_SCHEMA=attribute`
+  (`app/config/packages/graphql.php`). Verified with real queries + a mutation + introspection.
+- Measurement: `scripts/compile-bench.py` -> throw-away container per (variant, N, env), bundle
+  source mounted, `app/bin/compile-bench.php` runs a cold `cache:warmup` in a fresh PHP process per
+  round with `app/bin/compile-probe.php` as auto_prepend (wall, CPU, PHP heap peak, VmHWM).
+  OPcache is off in CLI, so this is the plain deploy / first dev request cost.
+- Pitfall: the first version removed `var/cache` before measuring artifact sizes -> all 0. Fixed.
+
+### Run 1 - starting point (prod, 3 rounds, median)
+
+| entities | classes | variant | wall | peak heap | peak RSS | container PHP | type defs |
+|---:|---:|---|---:|---:|---:|---:|---:|
+| 100 | 402 | baseline | 0.54 s | 37.8 MiB | 66.6 MiB | 1.5 MiB | 0.9 MiB |
+| 100 | 402 | optimized (phase 1) | 0.57 s | 37.1 MiB | 65.6 MiB | 1.5 MiB | 0.9 MiB |
+| 300 | 1202 | baseline | 1.98 s | 65.8 MiB | 102.5 MiB | 4.0 MiB | 2.7 MiB |
+| 300 | 1202 | optimized (phase 1) | 2.27 s | 63.7 MiB | 101.9 MiB | 4.1 MiB | 2.7 MiB |
+| 1000 | 4002 | baseline | 10.82 s | 173.9 MiB | 232.1 MiB | 12.8 MiB | 9.0 MiB |
+| 1000 | 4002 | optimized (phase 1) | 11.32 s | 167.0 MiB | 226.2 MiB | 13.0 MiB | 9.0 MiB |
+
+Findings:
+- Super-linear: 10x entities -> 20x time. Something is quadratic.
+- Phase 1 made compilation 5-15 % SLOWER (regression to find and fix; suspects: schema hash
+  serialisation in TypeGeneratorPass, service locator registration).
+- Container PHP is 12.8 MiB at 1000 entities - check what is in there.
+
+Suspects from reading the code (to be confirmed by profile):
+- `MetadataParser::getGraphQLFieldsFromProviders` runs for EVERY `#[Type]` and walks ALL providers
+  and ALL their methods, instantiating the attributes each time -> types x providers x methods.
+- `getMetadatas()` is not memoised (attributes are re-instantiated on every call, several per class).
+- `ClassesTypesMap::resolveType` is a linear scan per guessed type.
+- `DocBlockTypeGuesser` builds a phpDocumentor context (tokenises the whole file) per guessed
+  field, before it even checks that there is a doc comment.
+- `preParse` sets the `classes_map` container parameter once per file.
+
+### Profile of run 1 (baseline, 1000 entities, excimer 1 ms wall clock)
+
+- 65 % `ConfigParserPass::process`, of which 55 % `MetadataParser::getGraphQLFieldsFromProviders`
+  (confirmed: quadratic) and 5 % `DocBlockTypeGuesser`, 2.6 % `ClassesTypesMap::resolveType`.
+- 27 % `CompileCacheWarmer::warmUp` - the types are generated TWICE by `cache:warmup` on an empty
+  cache: once when the kernel boots with the fresh container, once by the command itself.
+- 3 % all other compiler passes, 3 % container dump.
+- The "+5-15 % slower" of the phase 1 state did not show up per phase in the profiles (each phase
+  equal or faster). Most likely run order noise. TODO: A/A run with alternating order.
+
+### Change 1 - attribute/annotation parser (MetadataParser, ClassesTypesMap, DocBlockTypeGuesser)
+
+- Provider index: queries/mutations of all providers are read once and grouped by target type
+  ("targets", "defaults" for the root types of the default schema, "always" for targets that are
+  not a plain name because the original match is a loose `in_array`). A type only visits the
+  providers that can contribute. Same loop body as before, so same fields, order and exceptions.
+- Class level metadata are memoised (were instantiated 2-4x per class), plus the methods of
+  providers. Deliberately NOT all members: that would keep ~60k attribute objects alive.
+- `ClassesTypesMap` got a reverse index class => types (was a scan of the whole map per guess).
+- `DocBlockTypeGuesser` checks for a doc comment first and keeps the phpDocumentor context of
+  the current class (it tokenised the file once per guessed field).
+- Caches are dropped in `finalize()`.
+- Check: fingerprint (xxh128 over all generated type files) is identical to baseline for
+  100/300/1000 entities. Bundle tests green.
+- Result prod, 1000 entities: 11.4 s -> 4.6 s. 300: 2.0 s -> 1.8 s.
+
+### Finding - "PhpFile::__toString 37 % exclusive" is file creation, not code generation
+
+- Isolated timing (903 types): build 150 ms, toString 40 ms, write 330 ms on the container's
+  overlay fs versus 6 ms on tmpfs. Raw test: 2000 x file_put_contents = 430 ms overlay, 10 ms shm.
+  The profiler attributes the kernel time of file_put_contents($path, $object) to __toString.
+- So one file per GraphQL type costs 0.2-0.4 ms each on overlayfs (docker build, dev containers),
+  and it is paid twice in `cache:warmup`. On bind mounts (macOS) this is known to be far worse.
+- Dead end avoided: no point in optimising the murtukov code generator for this.
+
+### Change 2 - type generation (TypeGenerator, CompileCacheWarmer)
+
+- `CompileCacheWarmer` compiles once per output directory and instance (second call in the same
+  process is skipped while the directory exists). `SchemaCompiledEvent` is therefore dispatched
+  once instead of twice by `cache:warmup`.
+- `TypeGenerator::compile()` in write mode no longer wipes the directory first: a file is only
+  written when its content differs, leftovers are removed afterwards (anything that is not a
+  current type file or the class map; an empty schema still removes the directory). End state is
+  the same as before, but an unchanged schema causes no file creation and keeps OPcache entries
+  valid. Skipping the *build* of unchanged types by config hash was rejected: custom expression
+  functions or builders can change the generated code without changing the type config.
+- Tests added: tests/Generator/TypeGeneratorTest.php, tests/CacheWarmer/CompileCacheWarmerTest.php.
+- Result prod: 1000 entities 4.6 s -> 3.76 s, 300 entities 1.83 s -> 0.97 s. 745 tests green.
+
+### Memory timeline (new: `BENCH_COMPILE_MEMLOG`, `scripts/memlog.py`), 1000 entities, after change 2
+
+| phase | heap at end | note |
+|---|---:|---|
+| load configuration | 25 M | |
+| parse attributes | 81 M | +55 M: 4000 classes loaded (no OPcache in CLI), reflections, raw configs |
+| process types config | 120 M peak, 74 M after | Symfony Config tree over all types at once |
+| other compiler passes | 75-99 M | |
+| dump container | 130 M | 13 MB of PHP source being built |
+| load dumped container | 127 M | the 13 MB file is compiled by PHP |
+| generate types | 158 M peak | ContainerBuilder is still alive here (local variable in Kernel::initializeContainer) |
+
+- The types config exists three times while types are generated: in the builder's parameter bag,
+  as a constant array of the dumped container, and as the processed copy of the generator.
+- Dumped container at 300 entities: 4.17 MB, of which `overblog_graphql_types.config` 2.16 MB
+  (52 %), `getOverblogGraphql_TypeResolverService` 0.5 MB, classes_map 0.15 MB, ~900 type factories.
+- The parameter is only read by the TypeGenerator service at runtime. Size of the config at 300
+  entities: var_export 1.43 MB, serialize 0.94 MB, deflate+base64 0.05 MB.
+- dev (debug) adds `ContainerBuilderDebugDumpPass` = 13 % of the dev compile, mostly the XML
+  dump of that same parameter, plus 4 % `resolveEnvPlaceholders` walking it.
+
+### Change 3 - types config is no longer a parameter of the dumped container
+
+- `PackTypesConfigPass` (TYPE_BEFORE_REMOVING, priority -250: after the bundle's and usual
+  application passes, before the debug XML dump at -255) replaces the generator argument with
+  `TypesConfigPacker::encode(serialize($config))` (deflate + base64, plain base64 without zlib)
+  and removes the parameter. `TypeGenerator` accepts array|string and unpacks per compilation.
+- Left untouched (parameter stays) when: `definitions.expose_types_config_parameter: true`, the
+  config contains env placeholders (the dumper has to see them), another definition uses
+  `%overblog_graphql_types.config%`, or the generator's first argument was customised.
+- BC: code calling `getParameter('overblog_graphql_types.config')` at runtime now needs the
+  switch (bundle test `InheritanceTest` does exactly that -> switch enabled in its config).
+  `debug:container --parameter=overblog_graphql_types.config` no longer shows it either.
+- Rejected alternatives: writing the config to a file from a compiler pass (side effects, breaks
+  read-only/lint builds), static hand-over from pass to warmer (new failure mode when the warmer
+  runs in a later process).
+- Tests: TypesConfigPackerTest, PackTypesConfigPassTest, CompileCommandTest (runtime assertion).
+
+### Run 2 - after changes 1-3 (3 rounds, median)
+
+| entities | env | variant | wall | peak heap | peak RSS | container PHP |
+|---:|---|---|---:|---:|---:|---:|
+| 300 | prod | baseline | 1.79 s | 65.8 MiB | 102.6 MiB | 4.0 MiB |
+| 300 | prod | optimized | 1.05 s | 54.3 MiB | 95.3 MiB | 2.1 MiB |
+| 300 | dev | baseline | 2.54 s | 66.5 MiB | 106.5 MiB | 4.0 MiB |
+| 300 | dev | optimized | 1.20 s | 55.0 MiB | 97.2 MiB | 2.1 MiB |
+| 1000 | prod | baseline | 11.46 s | 173.9 MiB | 232.0 MiB | 12.8 MiB |
+| 1000 | prod | optimized | 2.88 s | 130.5 MiB | 209.1 MiB | 6.3 MiB |
+| 1000 | dev | baseline | 13.38 s | 175.2 MiB | 246.4 MiB | 12.8 MiB |
+| 1000 | dev | optimized | 3.83 s | 131.3 MiB | 216.4 MiB | 6.3 MiB |
+
+Run-to-run noise of the same variant is around +/-5-8 % with 3 rounds (300 prod optimized: 0.97 s
+and 1.05 s in two runs). Use more rounds for the final table.
+
+### Experiment - generated types without a service definition each
+
+- Dumped container at 1000 entities after change 3: 6.3 MiB, almost all of it one private
+  service + factory method + service locator entry per generated type (3002 of them).
+- Throw-away patch (TypeGeneratorPass registering nothing): 1000 prod 2.88 s -> 2.62 s,
+  peak heap 130.5 -> 120.2 MiB, container 6.3 -> 1.4 MiB, dev 3.83 s -> 2.73 s.
+  => worth doing properly.
+
+### Change 4 - generated types are created by a factory map instead of 3000 services
+
+- `AbstractResolver::setSolutionsFactory(callable $factory, array $ids, array $options)`:
+  alias => id map plus one factory; a solution is created on first access and then cached like
+  any other solution. `TypeResolver::setGeneratedTypes(Closure $typeFactory, array $classes)`
+  uses it with `TypeFactory::create($class)` (the factory itself is a service closure, so it is
+  only instantiated with the first type).
+- `TypeGeneratorPass` adds that single method call instead of one definition per type.
+  `TypeTaggedServiceMappingPass` reads the alias map back (`getReservedAliases`) so that a
+  generated type still wins over a tagged service with the same alias, as before.
+- BC: generated types are no longer (private) services tagged `overblog_graphql.type`. Passes of
+  an application that enumerate/modify these definitions will not find them any more.
+  `graphql:debug`, `getSolutions()`, aliases and solution options (`id`, `aliases`, `alias`,
+  `generated`) behave as before.
+- Verified by hand on the attribute schema (host): queries, mutation, introspection,
+  `graphql:debug`. 761 tests green. Dedicated unit tests for the new resolver API: TODO.
+
+### Run 3 - after changes 1-4 (3 rounds, median)
+
+| entities | env | variant | wall | peak heap | peak RSS | container PHP |
+|---:|---|---|---:|---:|---:|---:|
+| 300 | prod | baseline | 1.94 s | 65.8 MiB | 102.6 MiB | 4.0 MiB |
+| 300 | prod | optimized | 0.87 s | 48.2 MiB | 92.0 MiB | 0.6 MiB |
+| 300 | dev | baseline | 2.38 s | 66.5 MiB | - | 4.0 MiB |
+| 300 | dev | optimized | 1.08 s | 48.8 MiB | - | 0.6 MiB |
+| 1000 | prod | baseline | 11.80 s | 173.9 MiB | 232.2 MiB | 12.8 MiB |
+| 1000 | prod | optimized | 2.83 s | 120.3 MiB | 193.1 MiB | 1.6 MiB |
+| 1000 | dev | baseline | 12.76 s | 175.2 MiB | 246.3 MiB | 12.8 MiB |
+| 1000 | dev | optimized | 2.76 s | 120.5 MiB | 195.1 MiB | 1.6 MiB |
+
+Schema fingerprints identical between variants (300: 280a74a1, 1000: d81ff4f6).
+Kernel boot on the host CLI without OPcache, 300 entities: 48-50 ms / 26.0 MiB peak ->
+22-23 ms / 6.9 MiB peak (container file 4.17 MB -> 0.66 MB).
+
+### Where the remaining time and memory go (1000 entities, prod, after change 4)
+
+Profile (~3.1 s with profiler): `TypeGenerator::writeFile` 33 % (file creation on overlayfs, cold
+directory), `TypeBuilder::build` 17.5 %, ConfigParserPass 25.7 % (processFile 16.7 %,
+processConfiguration 5.6 %, `ClassesTypesMap::searchClassesMapBy` 3.2 %), dump 3 %.
+
+Memory timeline: parse attributes ends at 74-80 M, process types config peaks at 118 M
+(transient, now the global peak), other passes <= 99 M, dump 57-65 M, generate types 63 -> 112 M.
+
+Isolated measurements on the host (PHP 8.3, no OPcache):
+- Loading the 4002 attribute classes alone: 2.1 -> 30.7 M. ~29 M of every peak is plain class
+  loading and cannot be avoided by a reflection based parser.
+- Type generation alone (booted prod kernel, 11.6 M): unpacked types config +19.5 M, the two root
+  types (2001 + 1000 fields) need a transient +12 M while they are built, and 15 M stay allocated
+  afterwards: the parser cache of the ExpressionLanguage (default `ArrayAdapter`, 3002 entries,
+  8.5 M of serialized nodes) - one entry per resolver expression, all of them unique.
+- `Config\Processor::process(..., NORMALIZATION)` in `TypeGenerator::compile` is a no-op (no
+  processors registered for that stage), so no extra copy there.
+
+Plan for memory: (a) do not keep parsed expressions for the whole generation, (b) release type
+configs while they are consumed by the generator, (c) process the types config through the
+Symfony Config tree in chunks instead of all at once, then look at what holds 99 M in the passes.
+
+### Finer memory timeline (probe now names the compiler pass), 1000 entities, after change 4
+
+| phase | heap start | heap end | heap max |
+|---|---:|---:|---:|
+| parse attributes | 25.6 M | 80.3 M | 80.3 M |
+| process types config | 73.5 M | 120.2 M | 120.2 M |
+| ResolveParameterPlaceHoldersPass | 78.8 M | 74.8 M | 99.1 M (sampled) |
+| dump container | 57.3 M | 62.3 M | 62.3 M |
+| generate types | 66.1 M | 87.3 M | 112.5 M |
+
+- Config tree over all types at once: raw + normalized + finalized copy alive together (+46 M).
+- `ParameterBag::resolve()` (ResolveParameterPlaceHoldersPass) deep-copies every array parameter
+  twice (`resolveValue`, then `unescapeValue`) while the old value is still referenced: +40 M for
+  the 20 M types config. The 10 ms sampler only saw 99 M, the arithmetic says ~119 M. So even with
+  the other phases fixed the peak would stay at ~119 M as long as the config is a parameter.
+- Inside the bundle only `TypeGeneratorPass` reads `overblog_graphql_types.config`.
+
+### Change 5 - the types config is never a container parameter (default)
+
+- `ConfigParserPass::processConfiguration()` hands the types to the config tree in chunks of 100
+  and releases the raw config of a chunk once it is processed. The pre-processing of the root node
+  (relay, builders, named config, inheritance) still runs once over all types, then the tree is
+  built with `new TypesConfiguration(false)` (no root `beforeNormalization`).
+  Only done when every type is mapped to itself by the root node: string keys, no "-" in a key
+  (key normalization looks at the other keys), no `name` attribute (re-keying, duplicate check),
+  a single configuration. Anything else takes the old path. Result is asserted to be identical
+  to the old path in tests (250 types + decorators + heirs, and the fallback shapes).
+  Behaviour nuance: with several broken types the one reported first can differ (old: all
+  normalization errors before any finalization error; new: first broken chunk).
+- `ConfigParserPass::process()` gives the result straight to the generator definition, packed
+  (`PackTypesConfigPass::pack($container, $config, false)`), and removes the parameter. Conditions:
+  as in change 3, plus the config must not contain a single `%` (then parameter resolution and
+  unescaping are the identity). With a `%` anywhere (placeholders, `%%`, "5 %") the config stays a
+  parameter and `PackTypesConfigPass` packs it after resolution, as in change 3.
+- `TypesConfigPacker`: packed form is now a list of independent chunks (100 types each, deflate +
+  base64, joined by ","). `TypeGenerator` decodes one chunk at a time (`unpackChunks`), so the
+  generator never holds the whole config either. `TypeGeneratorPass` takes the packed argument of
+  the generator definition when the parameter is gone; the schema hash is computed from it.
+- BC: `overblog_graphql_types.config` is not available to compiler passes any more by default
+  (ParameterNotFoundException, not a silent empty array). `expose_types_config_parameter: true`
+  brings back the previous behaviour in full (at the previous memory cost).
+- Rejected: an object wrapper as parameter value (not copied by the bag, but every reader would
+  get an object), setting the parameter only after the bag is resolved (still breaks early
+  readers, more moving parts), moving ConfigParserPass behind the optimization passes.
+
+### Changes 6-8 - small ones found on the way
+
+- 6: `ExpressionLanguage` of the bundle: default parser cache is a bounded `ArrayAdapter`
+  (256 entries, most recently used) instead of the unbounded default of the component: -15 M
+  kept at the end of the generation at 1000 entities. A configured
+  `overblog_graphql.cache_expression_language_parser` is used as is.
+- 7: `ClassesTypesMap::searchClassesMapBy()` uses an index by kind (4 % of the compile: it scanned
+  the whole map once per type to find its interfaces). Order of results unchanged, also after a
+  type is overwritten (index rebuilt, test added).
+- 8: `TypeBuilder::buildType()` keeps the parsed node of built-in scalar definitions ("String",
+  "ID!", "[Int!]"...). First attempt (any definition, first 512) was wrong: the root type filled
+  the cap with one-off definitions before the scalars showed up, +0.9 M for 30 ms. Scalars only:
+  9 entries at 1000 entities, generation dry run 500-520 ms -> ~430 ms on the host.
+
+Timeline after changes 5-8 (1000 entities, prod): parse attributes 80.0 M, process types config
+max 86.3 M, passes 54-77 M, dump 67 M, generate types max 87.8 M. Peak 89-91 M.
+What is left: ~29 M class loading, ~20 M raw config while parsing, the two root types
+(2001 / 1000 fields) while they are generated.
+
+### Run 4 - final (5 rounds, median) -> results/compile.md, results/compile.json
+
+| entities | env | wall | peak heap | peak RSS | container PHP |
+|---:|---|---:|---:|---:|---:|
+| 100 | prod | 0.61 s -> 0.37 s (-40 %) | 37.8 -> 30.9 MiB (-18 %) | 66.6 -> 59.8 MiB | 1.5 -> 0.4 MiB |
+| 100 | dev | 0.74 s -> 0.53 s (-28 %) | 37.1 -> 30.6 MiB (-17 %) | 68.8 -> 60.7 MiB | 1.5 -> 0.4 MiB |
+| 300 | prod | 2.67 s -> 1.05 s (-61 %) | 65.8 -> 45.2 MiB (-31 %) | 102.5 -> 79.7 MiB | 4.0 -> 0.6 MiB |
+| 300 | dev | 2.68 s -> 1.06 s (-60 %) | 66.5 -> 45.7 MiB (-31 %) | 106.7 -> 81.2 MiB | 4.0 -> 0.7 MiB |
+| 1000 | prod | 11.64 s -> 2.37 s (-80 %) | 173.9 -> 90.2 MiB (-48 %) | 232.0 -> 141.6 MiB | 12.8 -> 1.7 MiB |
+| 1000 | dev | 11.87 s -> 2.45 s (-79 %) | 175.2 -> 90.8 MiB (-48 %) | 246.4 -> 145.0 MiB | 12.8 -> 1.7 MiB |
+
+Generated type files identical in every pair (fingerprints 8277110d, 280a74a1, d81ff4f6).
+Timing noise between runs of the same variant stays at 5-10 % (300 prod baseline: 1.8-2.7 s over
+the session, the machine is shared and file creation on overlayfs dominates). Heap numbers are
+stable to 0.1 MiB.
+
+### Dev rebuild after editing one attribute class (1000 entities, dev, warm cache dir, 5 rounds)
+
+`sed` on the description of one field of `Entity5`, then `cache:warmup --env=dev`:
+
+| variant | wall | peak heap | peak RSS |
+|---|---:|---:|---:|
+| baseline | 10.70 s | 216.6 MiB | 288.3 MiB |
+| optimized | 1.54 s | 95.8 MiB | 149.7 MiB |
+
+Checked on the host: only `Entity5Type.php` gets a new mtime, the change is in the file.
+
+### Runtime re-check with all compile-time changes (FPM stack, YAML schema, 300 filler types)
+
+`results/runtime-after-compile-changes.md`. Responses byte-identical for ping, product, list,
+mutation across baseline / optimized / cached. CPU p50 vs baseline: noop -17 %, ping -17 %,
+product -10 %, list -4 %, mutation -11 % (phase 1 alone: -10 / -15 / -7 / -5 / -7 %). Peak heap
+per request unchanged (+/-2 KiB). Dumped container of that app: 328 K.
+
+### State at the end of phase 2
+
+- 805 tests, 2991 assertions, 8 skipped (same skips as before). php-cs-fixer clean.
+- Not run: phpstan (not installable here), PHP 8.1 and Symfony 5.4 / 6.4 / 8 (only PHP 8.3 / 8.4
+  with Symfony 7.4). Code avoids syntax newer than 8.1; `ArrayAdapter` max items needs
+  symfony/cache >= 5.1 (framework-bundle 5.4 requires >= 5.2).
+- Open ideas, not done: index for the union member search (O(unions x types)), streaming the root
+  types while generating, an attribute scan cache between builds (would remove the 29 M class
+  loading and most of the parse time for unchanged files; needs an invalidation design).

@@ -1,0 +1,8 @@
+query Product($id: ID!) {
+  product(id: $id) {
+    id sku name description price currency inStock rating tags
+    category { id name slug }
+    variants { id sku price stock attributes { name value } }
+    reviews(first: 3) { id rating title body author { id name email } }
+  }
+}

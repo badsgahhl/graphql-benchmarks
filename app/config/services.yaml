@@ -1,0 +1,17 @@
+# Standard Symfony skeleton production settings
+parameters:
+    .container.dumper.inline_factories: true
+    .container.dumper.inline_class_loader: true
+
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    App\:
+        resource: '../src/'
+        exclude:
+            - '../src/Kernel.php'
+            - '../src/Model/'
+            # attribute schema: registered in config/packages/graphql.php (BENCH_SCHEMA=attribute)
+            - '../src/GraphQL/Attr/'

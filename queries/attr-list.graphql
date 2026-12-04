@@ -1,0 +1,6 @@
+query EntityList($limit: Int!) {
+  entity5List(limit: $limit, status: Published) {
+    id name summary score active status label
+    next { id name score status label }
+  }
+}
