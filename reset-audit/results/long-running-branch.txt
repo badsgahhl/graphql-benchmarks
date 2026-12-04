@@ -1,0 +1,62 @@
+patched tests/Functional/BaseTestCase.php
+PHPUnit 10.5.67 by Sebastian Bergmann and contributors.
+
+Runtime:       PHP 8.3.6
+
+.....................................................EEE..E....  63 / 168 ( 37%)
+...................EE.......................................... 126 / 168 ( 75%)
+..........................................                      168 / 168 (100%)
+
+
+There were 6 errors:
+
+1) Overblog\GraphQLBundle\Tests\Functional\DocumentCache\DocumentCacheTest::testDocumentIsCachedAndResultIsStable
+RuntimeException: At least one schema should be declared.
+
+src/Request/Executor.php:79
+src/Request/Executor.php:133
+tests/Functional/BaseTestCase.php:94
+tests/Functional/DocumentCache/DocumentCacheTest.php:38
+
+2) Overblog\GraphQLBundle\Tests\Functional\DocumentCache\DocumentCacheTest::testVariableDependentRulesStillRunOnCacheHit
+RuntimeException: At least one schema should be declared.
+
+src/Request/Executor.php:79
+src/Request/Executor.php:133
+tests/Functional/BaseTestCase.php:94
+tests/Functional/DocumentCache/DocumentCacheTest.php:51
+
+3) Overblog\GraphQLBundle\Tests\Functional\DocumentCache\DocumentCacheTest::testInvalidDocumentsAreNotCached
+RuntimeException: At least one schema should be declared.
+
+src/Request/Executor.php:79
+src/Request/Executor.php:133
+tests/Functional/BaseTestCase.php:94
+tests/Functional/DocumentCache/DocumentCacheTest.php:71
+
+4) Overblog\GraphQLBundle\Tests\Functional\EnumPhp\EnumPhpTest::testEnumSerializedToName
+RuntimeException: At least one schema should be declared.
+
+src/Request/Executor.php:79
+src/Request/Executor.php:133
+tests/Functional/BaseTestCase.php:94
+tests/Functional/EnumPhp/EnumPhpTest.php:34
+
+5) Overblog\GraphQLBundle\Tests\Functional\MultipleSchema\MultipleSchemaTest::testPublicSchema
+RuntimeException: At least one schema should be declared.
+
+src/Request/Executor.php:79
+src/Request/Executor.php:133
+tests/Functional/BaseTestCase.php:94
+tests/Functional/MultipleSchema/MultipleSchemaTest.php:25
+
+6) Overblog\GraphQLBundle\Tests\Functional\MultipleSchema\MultipleSchemaTest::testInternalSchema
+RuntimeException: At least one schema should be declared.
+
+src/Request/Executor.php:79
+src/Request/Executor.php:133
+tests/Functional/BaseTestCase.php:94
+tests/Functional/MultipleSchema/MultipleSchemaTest.php:54
+
+ERRORS!
+Tests: 168, Assertions: 352, Errors: 6.

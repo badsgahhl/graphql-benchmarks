@@ -12,6 +12,12 @@ Per run: the first request, the first request of the other workers (requests 2-8
 median afterwards. Time and peak heap are measured in-process (X-Bench-* headers), the wall time
 of the very first request also from the client.
 
+OPcache does not store a file that is younger than opcache.file_update_protection (2 s by default):
+it is compiled again by every request until then. The script therefore waits (--settle) before the
+first request, so that the files of cache:warmup are old enough, and again before the warm phase.
+With an empty var/cache, requests 2-8 follow the first request at once: they fall into those 2 s
+after the build, as the first requests of such a deployment do.
+
   scripts/coldstart.py --schema attribute --entities 1000 --out results/coldstart-attribute
   scripts/coldstart.py --schema yaml --preload --out results/coldstart-yaml-preload
 """
@@ -62,6 +68,7 @@ def main():
     ap.add_argument('--jit', action='store_true')
     ap.add_argument('--runs', type=int, default=3, help='fresh containers per mode')
     ap.add_argument('--warm', type=int, default=200, help='requests of the warm phase')
+    ap.add_argument('--settle', type=float, default=3.0, help='seconds to wait before the first request and before the warm phase (see above)')
     ap.add_argument('--out', default=os.path.join(ROOT, 'results', 'coldstart'), help='path prefix of the result files')
     args = ap.parse_args()
 
@@ -79,10 +86,12 @@ def main():
             subprocess.run(['docker', 'compose', 'up', '-d', '--force-recreate', '--no-deps', *services], cwd=ROOT, env=env, check=True, capture_output=True)
             subprocess.run(['docker', 'compose', 'up', '-d', '--no-deps', 'nginx'], cwd=ROOT, env=env, check=True, capture_output=True)
             wait_fpm(services, env)
+            time.sleep(args.settle)
             # one variant after the other: a cold start uses a full core, they must not compete
             for v in (variants if run % 2 == 0 else variants[::-1]):
                 first = request(PORTS[v], body)
                 others = [request(PORTS[v], body) for _ in range(7)]
+                time.sleep(args.settle)
                 warm = [request(PORTS[v], body) for _ in range(args.warm)][args.warm // 4:]
                 samples[mode][v].append({
                     'first': first,

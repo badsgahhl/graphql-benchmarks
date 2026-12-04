@@ -1,0 +1,625 @@
+{
+ "args": {
+  "configs": "opcache,preload-jit",
+  "variants": "baseline,optimized,cached",
+  "workers": 8,
+  "filler_types": 300,
+  "persistent": false,
+  "equivalence": 25,
+  "rounds": 3,
+  "requests": 200,
+  "duration": 20,
+  "conns": 16,
+  "threads": 2,
+  "keep": false,
+  "out": "results/shop"
+ },
+ "results": {
+  "opcache": {
+   "scenarios": {
+    "home": {
+     "baseline": {
+      "wall_ms_p50": 4.6545,
+      "wall_ms_p90": 5.2118,
+      "cpu_ms_p50": 4.1705,
+      "io_ms_p50": 1.101,
+      "io_calls": 4.0,
+      "peak_mem_kib": 2018.640625,
+      "resp_bytes": 7836.0,
+      "requests": 600
+     },
+     "optimized": {
+      "wall_ms_p50": 4.357,
+      "wall_ms_p90": 5.0687,
+      "cpu_ms_p50": 3.854,
+      "io_ms_p50": 1.094,
+      "io_calls": 4.0,
+      "peak_mem_kib": 1415.1484375,
+      "resp_bytes": 7836.0,
+      "requests": 600
+     },
+     "cached": {
+      "wall_ms_p50": 3.6985,
+      "wall_ms_p90": 4.3025,
+      "cpu_ms_p50": 3.226,
+      "io_ms_p50": 1.1015,
+      "io_calls": 4.0,
+      "peak_mem_kib": 1321.65625,
+      "resp_bytes": 7836.0,
+      "requests": 600
+     }
+    },
+    "listing": {
+     "baseline": {
+      "wall_ms_p50": 4.276,
+      "wall_ms_p90": 4.822,
+      "cpu_ms_p50": 3.533,
+      "io_ms_p50": 1.375,
+      "io_calls": 4.0,
+      "peak_mem_kib": 1920.109375,
+      "resp_bytes": 4911.0,
+      "requests": 600
+     },
+     "optimized": {
+      "wall_ms_p50": 3.9415,
+      "wall_ms_p90": 4.4979,
+      "cpu_ms_p50": 3.212,
+      "io_ms_p50": 1.355,
+      "io_calls": 4.0,
+      "peak_mem_kib": 1316.0390625,
+      "resp_bytes": 4911.0,
+      "requests": 600
+     },
+     "cached": {
+      "wall_ms_p50": 3.4075,
+      "wall_ms_p90": 3.7829,
+      "cpu_ms_p50": 2.6765,
+      "io_ms_p50": 1.373,
+      "io_calls": 4.0,
+      "peak_mem_kib": 1294.4375,
+      "resp_bytes": 4911.0,
+      "requests": 600
+     }
+    },
+    "product": {
+     "baseline": {
+      "wall_ms_p50": 5.015,
+      "wall_ms_p90": 6.0027,
+      "cpu_ms_p50": 3.526,
+      "io_ms_p50": 2.144,
+      "io_calls": 5.0,
+      "peak_mem_kib": 1960.6875,
+      "resp_bytes": 1033.0,
+      "requests": 600
+     },
+     "optimized": {
+      "wall_ms_p50": 4.738,
+      "wall_ms_p90": 5.7245,
+      "cpu_ms_p50": 3.244,
+      "io_ms_p50": 2.152,
+      "io_calls": 5.0,
+      "peak_mem_kib": 1357.359375,
+      "resp_bytes": 1033.0,
+      "requests": 600
+     },
+     "cached": {
+      "wall_ms_p50": 3.972,
+      "wall_ms_p90": 5.0205,
+      "cpu_ms_p50": 2.509,
+      "io_ms_p50": 2.1665,
+      "io_calls": 5.0,
+      "peak_mem_kib": 1314.84375,
+      "resp_bytes": 1033.0,
+      "requests": 600
+     }
+    },
+    "search": {
+     "baseline": {
+      "wall_ms_p50": 5.7235,
+      "wall_ms_p90": 6.3079,
+      "cpu_ms_p50": 3.015,
+      "io_ms_p50": 3.352,
+      "io_calls": 4.0,
+      "peak_mem_kib": 1871.421875,
+      "resp_bytes": 1667.0,
+      "requests": 600
+     },
+     "optimized": {
+      "wall_ms_p50": 5.4625,
+      "wall_ms_p90": 6.153899999999999,
+      "cpu_ms_p50": 2.7455,
+      "io_ms_p50": 3.3595,
+      "io_calls": 4.0,
+      "peak_mem_kib": 1266.515625,
+      "resp_bytes": 1667.0,
+      "requests": 600
+     },
+     "cached": {
+      "wall_ms_p50": 4.9445,
+      "wall_ms_p90": 5.4621,
+      "cpu_ms_p50": 2.245,
+      "io_ms_p50": 3.358,
+      "io_calls": 4.0,
+      "peak_mem_kib": 1220.546875,
+      "resp_bytes": 1667.0,
+      "requests": 600
+     }
+    },
+    "account": {
+     "baseline": {
+      "wall_ms_p50": 4.3615,
+      "wall_ms_p90": 4.9818999999999996,
+      "cpu_ms_p50": 3.5585,
+      "io_ms_p50": 1.507,
+      "io_calls": 5.0,
+      "peak_mem_kib": 2171.3515625,
+      "resp_bytes": 2895.0,
+      "requests": 600
+     },
+     "optimized": {
+      "wall_ms_p50": 4.0695,
+      "wall_ms_p90": 4.6917,
+      "cpu_ms_p50": 3.257,
+      "io_ms_p50": 1.492,
+      "io_calls": 5.0,
+      "peak_mem_kib": 1554.125,
+      "resp_bytes": 2895.0,
+      "requests": 600
+     },
+     "cached": {
+      "wall_ms_p50": 3.63,
+      "wall_ms_p90": 4.2525,
+      "cpu_ms_p50": 2.827,
+      "io_ms_p50": 1.521,
+      "io_calls": 5.0,
+      "peak_mem_kib": 1492.765625,
+      "resp_bytes": 2895.0,
+      "requests": 600
+     }
+    },
+    "cart-add": {
+     "baseline": {
+      "wall_ms_p50": 3.125,
+      "wall_ms_p90": 3.4884,
+      "cpu_ms_p50": 2.655,
+      "io_ms_p50": 1.073,
+      "io_calls": 6.0,
+      "peak_mem_kib": 1515.6640625,
+      "resp_bytes": 375.5,
+      "requests": 600
+     },
+     "optimized": {
+      "wall_ms_p50": 2.836,
+      "wall_ms_p90": 3.3294,
+      "cpu_ms_p50": 2.363,
+      "io_ms_p50": 1.0645,
+      "io_calls": 6.0,
+      "peak_mem_kib": 904.62890625,
+      "resp_bytes": 377.5,
+      "requests": 600
+     },
+     "cached": {
+      "wall_ms_p50": 2.3725,
+      "wall_ms_p90": 2.7516,
+      "cpu_ms_p50": 1.9235,
+      "io_ms_p50": 1.047,
+      "io_calls": 6.0,
+      "peak_mem_kib": 837.3515625,
+      "resp_bytes": 382.0,
+      "requests": 600
+     }
+    },
+    "checkout": {
+     "baseline": {
+      "wall_ms_p50": 3.818,
+      "wall_ms_p90": 4.406899999999999,
+      "cpu_ms_p50": 2.897,
+      "io_ms_p50": 1.3505,
+      "io_calls": 8.0,
+      "peak_mem_kib": 1523.046875,
+      "resp_bytes": 293.0,
+      "requests": 600
+     },
+     "optimized": {
+      "wall_ms_p50": 3.459,
+      "wall_ms_p90": 4.1108,
+      "cpu_ms_p50": 2.5675,
+      "io_ms_p50": 1.317,
+      "io_calls": 8.0,
+      "peak_mem_kib": 918.3203125,
+      "resp_bytes": 293.0,
+      "requests": 600
+     },
+     "cached": {
+      "wall_ms_p50": 3.008,
+      "wall_ms_p90": 3.5545999999999998,
+      "cpu_ms_p50": 2.1335,
+      "io_ms_p50": 1.314,
+      "io_calls": 8.0,
+      "peak_mem_kib": 902.5078125,
+      "resp_bytes": 293.0,
+      "requests": 600
+     }
+    }
+   },
+   "mix": {
+    "baseline": {
+     "rps": 727.56,
+     "rps_all": [
+      727.56,
+      728.44,
+      719.92
+     ],
+     "p50_ms": 21.7,
+     "p90_ms": 27.04,
+     "p99_ms": 32.86,
+     "responses": 43573,
+     "errors": 0,
+     "socket_errors": false
+    },
+    "optimized": {
+     "rps": 783.98,
+     "rps_all": [
+      783.98,
+      805.4,
+      780.62
+     ],
+     "p50_ms": 20.04,
+     "p90_ms": 24.99,
+     "p99_ms": 31.31,
+     "responses": 47457,
+     "errors": 0,
+     "socket_errors": false
+    },
+    "cached": {
+     "rps": 839.66,
+     "rps_all": [
+      839.66,
+      837.99,
+      931.08
+     ],
+     "p50_ms": 18.64,
+     "p90_ms": 23.56,
+     "p99_ms": 29.7,
+     "responses": 52240,
+     "errors": 0,
+     "socket_errors": false
+    }
+   },
+   "equivalence": {
+    "home": {
+     "requests": 25,
+     "different": 0
+    },
+    "listing": {
+     "requests": 25,
+     "different": 0
+    },
+    "product": {
+     "requests": 25,
+     "different": 0
+    },
+    "search": {
+     "requests": 25,
+     "different": 0
+    },
+    "account": {
+     "requests": 25,
+     "different": 0
+    },
+    "cart-add": {
+     "requests": 25,
+     "different": 0
+    },
+    "checkout": {
+     "requests": 25,
+     "different": 0
+    }
+   },
+   "orders_placed": 10038
+  },
+  "preload-jit": {
+   "scenarios": {
+    "home": {
+     "baseline": {
+      "wall_ms_p50": 3.8815,
+      "wall_ms_p90": 4.5027,
+      "cpu_ms_p50": 3.4105,
+      "io_ms_p50": 1.013,
+      "io_calls": 4.0,
+      "peak_mem_kib": 2003.1171875,
+      "resp_bytes": 7836.0,
+      "requests": 600
+     },
+     "optimized": {
+      "wall_ms_p50": 3.67,
+      "wall_ms_p90": 4.3787,
+      "cpu_ms_p50": 3.207,
+      "io_ms_p50": 1.0125,
+      "io_calls": 4.0,
+      "peak_mem_kib": 1396.0625,
+      "resp_bytes": 7836.0,
+      "requests": 600
+     },
+     "cached": {
+      "wall_ms_p50": 3.176,
+      "wall_ms_p90": 3.7438000000000002,
+      "cpu_ms_p50": 2.7155,
+      "io_ms_p50": 1.0295,
+      "io_calls": 4.0,
+      "peak_mem_kib": 1303.5859375,
+      "resp_bytes": 7836.0,
+      "requests": 600
+     }
+    },
+    "listing": {
+     "baseline": {
+      "wall_ms_p50": 3.4375,
+      "wall_ms_p90": 3.9892,
+      "cpu_ms_p50": 2.8275,
+      "io_ms_p50": 1.1505,
+      "io_calls": 4.0,
+      "peak_mem_kib": 1904.2421875,
+      "resp_bytes": 4911.0,
+      "requests": 600
+     },
+     "optimized": {
+      "wall_ms_p50": 3.228,
+      "wall_ms_p90": 3.7866,
+      "cpu_ms_p50": 2.6135,
+      "io_ms_p50": 1.1455,
+      "io_calls": 4.0,
+      "peak_mem_kib": 1296.5859375,
+      "resp_bytes": 4911.0,
+      "requests": 600
+     },
+     "cached": {
+      "wall_ms_p50": 2.71,
+      "wall_ms_p90": 3.1767,
+      "cpu_ms_p50": 2.106,
+      "io_ms_p50": 1.135,
+      "io_calls": 4.0,
+      "peak_mem_kib": 1275.0234375,
+      "resp_bytes": 4911.0,
+      "requests": 600
+     }
+    },
+    "product": {
+     "baseline": {
+      "wall_ms_p50": 4.175,
+      "wall_ms_p90": 5.1053999999999995,
+      "cpu_ms_p50": 2.9245,
+      "io_ms_p50": 1.862,
+      "io_calls": 5.0,
+      "peak_mem_kib": 1945.5234375,
+      "resp_bytes": 1033.0,
+      "requests": 600
+     },
+     "optimized": {
+      "wall_ms_p50": 3.9365,
+      "wall_ms_p90": 4.8498,
+      "cpu_ms_p50": 2.697,
+      "io_ms_p50": 1.8085,
+      "io_calls": 5.0,
+      "peak_mem_kib": 1338.625,
+      "resp_bytes": 1033.0,
+      "requests": 600
+     },
+     "cached": {
+      "wall_ms_p50": 3.358,
+      "wall_ms_p90": 4.1941999999999995,
+      "cpu_ms_p50": 2.129,
+      "io_ms_p50": 1.827,
+      "io_calls": 5.0,
+      "peak_mem_kib": 1360.546875,
+      "resp_bytes": 1033.0,
+      "requests": 600
+     }
+    },
+    "search": {
+     "baseline": {
+      "wall_ms_p50": 5.085,
+      "wall_ms_p90": 5.6898,
+      "cpu_ms_p50": 2.521,
+      "io_ms_p50": 3.1385,
+      "io_calls": 4.0,
+      "peak_mem_kib": 1856.5859375,
+      "resp_bytes": 1667.0,
+      "requests": 600
+     },
+     "optimized": {
+      "wall_ms_p50": 4.875,
+      "wall_ms_p90": 5.5566,
+      "cpu_ms_p50": 2.288,
+      "io_ms_p50": 3.151,
+      "io_calls": 4.0,
+      "peak_mem_kib": 1248.0859375,
+      "resp_bytes": 1667.0,
+      "requests": 600
+     },
+     "cached": {
+      "wall_ms_p50": 4.459,
+      "wall_ms_p90": 4.820399999999999,
+      "cpu_ms_p50": 1.862,
+      "io_ms_p50": 3.158,
+      "io_calls": 4.0,
+      "peak_mem_kib": 1202.1171875,
+      "resp_bytes": 1667.0,
+      "requests": 600
+     }
+    },
+    "account": {
+     "baseline": {
+      "wall_ms_p50": 3.6165,
+      "wall_ms_p90": 4.2059,
+      "cpu_ms_p50": 2.9195,
+      "io_ms_p50": 1.293,
+      "io_calls": 5.0,
+      "peak_mem_kib": 2157.4453125,
+      "resp_bytes": 2895.0,
+      "requests": 600
+     },
+     "optimized": {
+      "wall_ms_p50": 3.4255,
+      "wall_ms_p90": 3.961,
+      "cpu_ms_p50": 2.707,
+      "io_ms_p50": 1.319,
+      "io_calls": 5.0,
+      "peak_mem_kib": 1536.6484375,
+      "resp_bytes": 2895.0,
+      "requests": 600
+     },
+     "cached": {
+      "wall_ms_p50": 3.0455,
+      "wall_ms_p90": 3.588,
+      "cpu_ms_p50": 2.3455,
+      "io_ms_p50": 1.331,
+      "io_calls": 5.0,
+      "peak_mem_kib": 1475.2265625,
+      "resp_bytes": 2895.0,
+      "requests": 600
+     }
+    },
+    "cart-add": {
+     "baseline": {
+      "wall_ms_p50": 2.5775,
+      "wall_ms_p90": 3.0082,
+      "cpu_ms_p50": 2.1875,
+      "io_ms_p50": 0.919,
+      "io_calls": 6.0,
+      "peak_mem_kib": 1499.1171875,
+      "resp_bytes": 384.0,
+      "requests": 600
+     },
+     "optimized": {
+      "wall_ms_p50": 2.3715,
+      "wall_ms_p90": 2.8430999999999997,
+      "cpu_ms_p50": 1.968,
+      "io_ms_p50": 0.898,
+      "io_calls": 6.0,
+      "peak_mem_kib": 884.4296875,
+      "resp_bytes": 385.0,
+      "requests": 600
+     },
+     "cached": {
+      "wall_ms_p50": 1.9955,
+      "wall_ms_p90": 2.2512,
+      "cpu_ms_p50": 1.597,
+      "io_ms_p50": 0.915,
+      "io_calls": 6.0,
+      "peak_mem_kib": 876.234375,
+      "resp_bytes": 388.0,
+      "requests": 600
+     }
+    },
+    "checkout": {
+     "baseline": {
+      "wall_ms_p50": 3.188,
+      "wall_ms_p90": 3.7561,
+      "cpu_ms_p50": 2.408,
+      "io_ms_p50": 1.166,
+      "io_calls": 8.0,
+      "peak_mem_kib": 1504.8203125,
+      "resp_bytes": 293.0,
+      "requests": 600
+     },
+     "optimized": {
+      "wall_ms_p50": 2.898,
+      "wall_ms_p90": 3.4716,
+      "cpu_ms_p50": 2.157,
+      "io_ms_p50": 1.131,
+      "io_calls": 8.0,
+      "peak_mem_kib": 896.484375,
+      "resp_bytes": 293.0,
+      "requests": 600
+     },
+     "cached": {
+      "wall_ms_p50": 2.584,
+      "wall_ms_p90": 3.0025999999999997,
+      "cpu_ms_p50": 1.815,
+      "io_ms_p50": 1.148,
+      "io_calls": 8.0,
+      "peak_mem_kib": 887.5703125,
+      "resp_bytes": 293.0,
+      "requests": 600
+     }
+    }
+   },
+   "mix": {
+    "baseline": {
+     "rps": 860.71,
+     "rps_all": [
+      893.74,
+      838.1,
+      860.71
+     ],
+     "p50_ms": 18.22,
+     "p90_ms": 22.96,
+     "p99_ms": 28.59,
+     "responses": 51914,
+     "errors": 0,
+     "socket_errors": false
+    },
+    "optimized": {
+     "rps": 926.6,
+     "rps_all": [
+      932.45,
+      926.6,
+      913.0
+     ],
+     "p50_ms": 16.9,
+     "p90_ms": 21.36,
+     "p99_ms": 26.81,
+     "responses": 55508,
+     "errors": 0,
+     "socket_errors": false
+    },
+    "cached": {
+     "rps": 1037.5,
+     "rps_all": [
+      1057.66,
+      1037.5,
+      965.54
+     ],
+     "p50_ms": 15.08,
+     "p90_ms": 19.21,
+     "p99_ms": 24.23,
+     "responses": 61291,
+     "errors": 0,
+     "socket_errors": false
+    }
+   },
+   "equivalence": {
+    "home": {
+     "requests": 25,
+     "different": 0
+    },
+    "listing": {
+     "requests": 25,
+     "different": 0
+    },
+    "product": {
+     "requests": 25,
+     "different": 0
+    },
+    "search": {
+     "requests": 25,
+     "different": 0
+    },
+    "account": {
+     "requests": 25,
+     "different": 0
+    },
+    "cart-add": {
+     "requests": 25,
+     "different": 0
+    },
+    "checkout": {
+     "requests": 25,
+     "different": 0
+    }
+   },
+   "orders_placed": 11297
+  }
+ }
+}

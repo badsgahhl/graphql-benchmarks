@@ -1,0 +1,38 @@
+patched tests/Functional/BaseTestCase.php
+PHPUnit 10.5.67 by Sebastian Bergmann and contributors.
+
+Runtime:       PHP 8.3.6
+
+...................................................E...........  63 / 160 ( 39%)
+...........EE.................................................. 126 / 160 ( 78%)
+..................................                              160 / 160 (100%)
+
+
+There were 3 errors:
+
+1) Overblog\GraphQLBundle\Tests\Functional\EnumPhp\EnumPhpTest::testEnumSerializedToName
+RuntimeException: At least one schema should be declared.
+
+src/Request/Executor.php:79
+src/Request/Executor.php:133
+tests/Functional/BaseTestCase.php:94
+tests/Functional/EnumPhp/EnumPhpTest.php:34
+
+2) Overblog\GraphQLBundle\Tests\Functional\MultipleSchema\MultipleSchemaTest::testPublicSchema
+RuntimeException: At least one schema should be declared.
+
+src/Request/Executor.php:79
+src/Request/Executor.php:133
+tests/Functional/BaseTestCase.php:94
+tests/Functional/MultipleSchema/MultipleSchemaTest.php:25
+
+3) Overblog\GraphQLBundle\Tests\Functional\MultipleSchema\MultipleSchemaTest::testInternalSchema
+RuntimeException: At least one schema should be declared.
+
+src/Request/Executor.php:79
+src/Request/Executor.php:133
+tests/Functional/BaseTestCase.php:94
+tests/Functional/MultipleSchema/MultipleSchemaTest.php:54
+
+ERRORS!
+Tests: 160, Assertions: 324, Errors: 3.

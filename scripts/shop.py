@@ -64,12 +64,14 @@ SCENARIOS = {
 DOCUMENTS = {}
 
 
-def request_of(scenario, index):
+def request_of(scenario, index, customer_override=None):
     """Request number `index` of a scenario: the same for every variant."""
     if scenario not in DOCUMENTS:
         DOCUMENTS[scenario] = json.load(open(os.path.join(QUERIES, scenario + '.json')))
     document = DOCUMENTS[scenario]
     variables, customer = SCENARIOS[scenario](random.Random(f'{scenario}/{index}'))
+    if customer_override is not None:
+        customer = customer_override
     headers = {'Content-Type': 'application/json'}
     if customer is not None:
         headers['X-Customer-Id'] = str(customer)
@@ -83,8 +85,8 @@ class Probe:
         self.variant = variant
         self.conn = http.client.HTTPConnection('127.0.0.1', PORTS[variant], timeout=30)
 
-    def send(self, scenario, index, sink=None):
-        body, headers = request_of(scenario, index)
+    def send(self, scenario, index, sink=None, customer=None):
+        body, headers = request_of(scenario, index, customer)
         self.conn.request('POST', '/graphql/', body=body, headers=headers)
         r = self.conn.getresponse()
         data = r.read()
@@ -124,12 +126,19 @@ def wait_database(env, timeout=180):
 
 
 def equivalence(probes, n):
-    """Same request to every variant, bodies compared. Runs first: nothing has been written yet."""
+    """Same request to every variant, bodies compared. Runs first: nothing has been written yet.
+
+    cart-add answers with the cart, which the same request of the previous variant would have filled:
+    there every variant and request gets a customer of its own, whose cart is still empty.
+    """
     result = {}
     for scenario in SCENARIOS:
         different = 0
         for i in range(n):
-            digests = {hashlib.md5(p.send(scenario, i)).hexdigest() for p in probes.values()}
+            digests = set()
+            for k, p in enumerate(probes.values()):
+                customer = 1001 + (i * len(probes) + k) % 500 if scenario == 'cart-add' else None
+                digests.add(hashlib.md5(p.send(scenario, i, customer=customer)).hexdigest())
             different += len(digests) > 1
         result[scenario] = {'requests': n, 'different': different}
     return result
@@ -173,7 +182,8 @@ def run_config(config, args, variants):
     env = dict(os.environ, BENCH_SCHEMA='shop', BENCH_FILLER_TYPES=str(args.filler_types), BENCH_FPM_CHILDREN=str(args.workers),
                SHOP_DB_PERSISTENT=str(int(args.persistent)), **CONFIGS[config])
     # everything is recreated: an empty cache and the seeded database for every configuration
-    compose(env, 'up', '-d', '--force-recreate')
+    # (--renew-anon-volumes: a recreated MariaDB would otherwise keep the data directory of the previous one)
+    compose(env, 'up', '-d', '--force-recreate', '--renew-anon-volumes')
     wait_ready([PORTS[v] for v in variants])
     wait_database(env)
     print(f'== {config}: stack is up', flush=True)
@@ -289,9 +299,13 @@ def main():
     try:
         for config in args.configs.split(','):
             results[config] = run_config(config, args, variants)
+            if args.out:
+                # after every configuration: a later one that fails does not cost the earlier ones
+                open(args.out + '.md', 'w').write(markdown(results, args, variants) + '\n')
+                json.dump({'args': vars(args), 'results': results}, open(args.out + '.json', 'w'), indent=1)
     finally:
         if not args.keep:
-            subprocess.run(['docker', 'compose', '--profile', 'shop', 'rm', '-sf', 'mariadb', 'memcached'], cwd=ROOT, capture_output=True)
+            subprocess.run(['docker', 'compose', '--profile', 'shop', 'rm', '-sfv', 'mariadb', 'memcached'], cwd=ROOT, capture_output=True)
 
     text = markdown(results, args, variants)
     print('\n' + text)

@@ -1,7 +1,7 @@
 #!/bin/sh
 # Audit of the bundle in a long-running runtime (one kernel, many requests, services reset in between).
 #
-#   reset-audit/run.sh SOURCE VENDOR [--patch FILE] [--long-running] [phpunit arguments]
+#   reset-audit/run.sh SOURCE VENDOR [--patch FILE] [--long-running | --functional] [phpunit arguments]
 #
 #   SOURCE   checkout of the bundle to audit (src/, tests/, phpunit.xml.dist)
 #   VENDOR   checkout of the bundle with its dev dependencies installed (vendor/); may be SOURCE
@@ -9,6 +9,8 @@
 #   --long-running
 #            instead of the audit tests, runs the functional test suite of SOURCE as one long-running
 #            process would: a reset before every request, clients that keep their kernel
+#   --functional
+#            control for --long-running: the functional test suite of SOURCE as it is
 #
 # Nothing is changed in SOURCE or VENDOR: the audit works on a copy.
 set -eu
@@ -24,6 +26,7 @@ while [ $# -gt 0 ]; do
     case "$1" in
         --patch) patch=$(cd "$(dirname "$2")" && pwd)/$(basename "$2"); shift 2 ;;
         --long-running) long=1; shift ;;
+        --functional) long=2; shift ;;
         *) break ;;
     esac
 done
@@ -37,6 +40,9 @@ if [ -n "$patch" ]; then
 fi
 if [ "$long" = 1 ]; then
     python3 "$here/long-running-patch.py" "$work/tests/Functional/BaseTestCase.php"
+    target=tests/Functional
+elif [ "$long" = 2 ]; then
+    # control: the functional suite as it is
     target=tests/Functional
 else
     mkdir -p "$work/tests/Functional/Reset"

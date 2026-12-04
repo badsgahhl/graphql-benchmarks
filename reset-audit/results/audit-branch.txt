@@ -1,0 +1,443 @@
+PHPUnit 10.5.67 by Sebastian Bergmann and contributors.
+
+Runtime:       PHP 8.3.6
+
+FFFFFFFFFFFFFFFFE                                                 17 / 17 (100%)
+
+
+There was 1 error:
+
+1) Overblog\GraphQLBundle\Tests\Functional\Reset\ServicesResetTest::testATypeIsLoadedForTheSchemaOfTheRequest
+RuntimeException: At least one schema should be declared.
+
+src/Request/Executor.php:79
+src/Request/Executor.php:133
+tests/Functional/BaseTestCase.php:85
+tests/Functional/Reset/ServicesResetTest.php:216
+
+--
+
+There were 16 failures:
+
+1) Overblog\GraphQLBundle\Tests\Functional\Reset\ServicesResetTest::testRequestsAreAnsweredAsByAFreshKernel with data set "the same query again" ('connection', [['query { user { friends(first:... } } }'], ['query { user { friends(first:... } } }']])
+Pass 1, request #2: query { user { friends(first: 2) { totalCount edges { cursor node { name } } } } }
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+-    'data' => Array &1 [
+-        'user' => Array &2 [
+-            'friends' => Array &3 [
+-                'totalCount' => 4,
+-                'edges' => Array &4 [
+-                    0 => Array &5 [
+-                        'cursor' => 'YXJyYXljb25uZWN0aW9uOjA=',
+-                        'node' => Array &6 [
+-                            'name' => 'Nick',
+-                        ],
+-                    ],
+-                    1 => Array &7 [
+-                        'cursor' => 'YXJyYXljb25uZWN0aW9uOjE=',
+-                        'node' => Array &8 [
+-                            'name' => 'Lee',
+-                        ],
+-                    ],
+-                ],
+-            ],
+-        ],
+-    ],
++    'exception' => 'RuntimeException',
++    'message' => 'At least one schema should be declared.',
+ ]
+
+tests/Functional/Reset/ServicesResetTest.php:64
+
+2) Overblog\GraphQLBundle\Tests\Functional\Reset\ServicesResetTest::testRequestsAreAnsweredAsByAFreshKernel with data set "more types with every request" ('connection', [['{ user { name } }'], ['query { user { friends(first:... } } }'], ['{ __schema { types { name fie... } } }'], ['{ user { friendsForward(first... } } }']])
+Pass 1, request #2: query { user { friends(first: 2) { totalCount edges { cursor node { name } } } } }
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+-    'data' => Array &1 [
+-        'user' => Array &2 [
+-            'friends' => Array &3 [
+-                'totalCount' => 4,
+-                'edges' => Array &4 [
+-                    0 => Array &5 [
+-                        'cursor' => 'YXJyYXljb25uZWN0aW9uOjA=',
+-                        'node' => Array &6 [
+-                            'name' => 'Nick',
+-                        ],
+-                    ],
+-                    1 => Array &7 [
+-                        'cursor' => 'YXJyYXljb25uZWN0aW9uOjE=',
+-                        'node' => Array &8 [
+-                            'name' => 'Lee',
+-                        ],
+-                    ],
+-                ],
+-            ],
+-        ],
+-    ],
++    'exception' => 'RuntimeException',
++    'message' => 'At least one schema should be declared.',
+ ]
+
+tests/Functional/Reset/ServicesResetTest.php:64
+
+3) Overblog\GraphQLBundle\Tests\Functional\Reset\ServicesResetTest::testRequestsAreAnsweredAsByAFreshKernel with data set "an invalid query between two valid ones" ('connection', [['query { user { friends(first:... } } }'], ['{ user { doesNotExist } }'], ['query { user { friends(first:... } } }']])
+Pass 1, request #2: { user { doesNotExist } }
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+-    'errors' => Array &1 [
+-        0 => Array &2 [
+-            'message' => 'Cannot query field "doesNotExist" on type "User".',
+-            'locations' => Array &3 [
+-                0 => Array &4 [
+-                    'line' => 1,
+-                    'column' => 10,
+-                ],
+-            ],
+-        ],
+-    ],
++    'exception' => 'RuntimeException',
++    'message' => 'At least one schema should be declared.',
+ ]
+
+tests/Functional/Reset/ServicesResetTest.php:64
+
+4) Overblog\GraphQLBundle\Tests\Functional\Reset\ServicesResetTest::testRequestsAreAnsweredAsByAFreshKernel with data set "document cache" ('documentCache', [['query { user { friends(first:... } } }'], ['query { user { friends(first:... } } }'], ['{ __schema { types { name fie... } } }'], ['query { user { friends(first:... } } }']])
+Pass 1, request #2: query { user { friends(first: 2) { totalCount edges { cursor node { name } } } } }
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+-    'data' => Array &1 [
+-        'user' => Array &2 [
+-            'friends' => Array &3 [
+-                'totalCount' => 4,
+-                'edges' => Array &4 [
+-                    0 => Array &5 [
+-                        'cursor' => 'YXJyYXljb25uZWN0aW9uOjA=',
+-                        'node' => Array &6 [
+-                            'name' => 'Nick',
+-                        ],
+-                    ],
+-                    1 => Array &7 [
+-                        'cursor' => 'YXJyYXljb25uZWN0aW9uOjE=',
+-                        'node' => Array &8 [
+-                            'name' => 'Lee',
+-                        ],
+-                    ],
+-                ],
+-            ],
+-        ],
+-    ],
++    'exception' => 'RuntimeException',
++    'message' => 'At least one schema should be declared.',
+ ]
+
+tests/Functional/Reset/ServicesResetTest.php:64
+
+5) Overblog\GraphQLBundle\Tests\Functional\Reset\ServicesResetTest::testRequestsAreAnsweredAsByAFreshKernel with data set "two schemas in turn" ('multipleSchema', [['{ foo }', 'public'], ['{ bar foo }', 'internal'], ['{ users { edges { node { user... } } }', 'public'], ['{ users { edges { node { user... } } }', 'internal'], ['mutation { addUser(input: {us... } } }', 'public'], ['mutation { addUser(input: {us... } } }', 'internal'], ['{ users { edges { node { user... } } }', 'public'], ['{ __schema { types { name fie... } } }', 'public'], ['{ __schema { types { name fie... } } }', 'internal']])
+Pass 1, request #2: { bar foo }
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+-    'data' => Array &1 [
+-        'bar' => 'bar',
+-        'foo' => 'foo',
+-    ],
++    'exception' => 'RuntimeException',
++    'message' => 'At least one schema should be declared.',
+ ]
+
+tests/Functional/Reset/ServicesResetTest.php:64
+
+6) Overblog\GraphQLBundle\Tests\Functional\Reset\ServicesResetTest::testRequestsAreAnsweredAsByAFreshKernel with data set "types of two schemas with the same name, addressed by that name" ('multipleSchema', [['{ users { edges { node { ...F...name }', 'public'], ['{ users { edges { node { ...F...mail }', 'internal'], ['{ users { edges { node { ... ... } } }', 'public'], ['{ users { edges { node { ... ... } } }', 'internal']])
+Pass 1, request #2: { users { edges { node { ...Fields } } } } fragment Fields on User { username email }
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+-    'data' => Array &1 [
+-        'users' => Array &2 [
+-            'edges' => Array &3 [
+-                0 => Array &4 [
+-                    'node' => Array &5 [
+-                        'username' => 'user1',
+-                        'email' => 'topsecret',
+-                    ],
+-                ],
+-            ],
+-        ],
+-    ],
++    'exception' => 'RuntimeException',
++    'message' => 'At least one schema should be declared.',
+ ]
+
+tests/Functional/Reset/ServicesResetTest.php:64
+
+7) Overblog\GraphQLBundle\Tests\Functional\Reset\ServicesResetTest::testRequestsAreAnsweredAsByAFreshKernel with data set "a type addressed by its name in a later request than the one that loaded it" ('multipleSchema', [['{ users { edges { node { nope } } } }', 'public'], ['{ users { edges { node { ...F...name }', 'public'], ['{ users { edges { node { ... ... } } }', 'public']])
+Pass 1, request #2: { users { edges { node { ...Fields } } } } fragment Fields on User { username }
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+-    'data' => Array &1 [
+-        'users' => Array &2 [
+-            'edges' => Array &3 [
+-                0 => Array &4 [
+-                    'node' => Array &5 [
+-                        'username' => 'user1',
+-                    ],
+-                ],
+-            ],
+-        ],
+-    ],
++    'exception' => 'RuntimeException',
++    'message' => 'At least one schema should be declared.',
+ ]
+
+tests/Functional/Reset/ServicesResetTest.php:64
+
+8) Overblog\GraphQLBundle\Tests\Functional\Reset\ServicesResetTest::testRequestsAreAnsweredAsByAFreshKernel with data set "schema language with resolver maps" ('schemaLanguage', [['{ humans { id name direwolf {... } } }', 'main'], ['{ direwolves { name } }', 'main'], ['{ humans { id name direwolf {... } } }', 'main']])
+Pass 1, request #2: { direwolves { name } }
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+-    'data' => Array &1 [
+-        'direwolves' => Array &2 [
+-            0 => Array &3 [
+-                'name' => 'Ghost',
+-            ],
+-            1 => Array &4 [
+-                'name' => 'Nymeria',
+-            ],
+-            2 => Array &5 [
+-                'name' => 'Summer',
+-            ],
+-            3 => Array &6 [
+-                'name' => 'Shaggydog',
+-            ],
+-            4 => Array &7 [
+-                'name' => 'Grey Wind',
+-            ],
+-            5 => Array &8 [
+-                'name' => 'Lady',
+-            ],
+-        ],
+-    ],
++    'exception' => 'RuntimeException',
++    'message' => 'At least one schema should be declared.',
+ ]
+
+tests/Functional/Reset/ServicesResetTest.php:64
+
+9) Overblog\GraphQLBundle\Tests\Functional\Reset\ServicesResetTest::testRequestsAreAnsweredAsByAFreshKernel with data set "a type shared by two schemas, first the schema without resolvers" ('schemaLanguage', [['{ humans { id name } }', 'empty'], ['{ humans { id name } }', 'main']])
+Pass 1, request #2: { humans { id name } }
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+-    'data' => Array &1 [
+-        'humans' => Array &2 [
+-            0 => Array &3 [
+-                'id' => '1',
+-                'name' => 'Jon Snow',
+-            ],
+-            1 => Array &4 [
+-                'id' => '2',
+-                'name' => 'Arya',
+-            ],
+-            2 => Array &5 [
+-                'id' => '3',
+-                'name' => 'Bran',
+-            ],
+-            3 => Array &6 [
+-                'id' => '4',
+-                'name' => 'Rickon',
+-            ],
+-            4 => Array &7 [
+-                'id' => '5',
+-                'name' => 'Robb',
+-            ],
+-            5 => Array &8 [
+-                'id' => '6',
+-                'name' => 'Sansa',
+-            ],
+-        ],
+-    ],
++    'exception' => 'RuntimeException',
++    'message' => 'At least one schema should be declared.',
+ ]
+
+tests/Functional/Reset/ServicesResetTest.php:64
+
+10) Overblog\GraphQLBundle\Tests\Functional\Reset\ServicesResetTest::testRequestsAreAnsweredAsByAFreshKernel with data set "a type shared by two schemas, first the schema with resolvers" ('schemaLanguage', [['{ humans { id name } }', 'main'], ['{ humans { id name } }', 'empty']])
+Pass 1, request #2: { humans { id name } }
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+-    'errors' => Array &1 [
+-        0 => Array &2 [
+-            'message' => 'Internal server Error',
+-            'locations' => Array &3 [
+-                0 => Array &4 [
+-                    'line' => 1,
+-                    'column' => 3,
+-                ],
+-            ],
+-            'path' => Array &5 [
+-                0 => 'humans',
+-            ],
+-        ],
+-    ],
++    'exception' => 'RuntimeException',
++    'message' => 'At least one schema should be declared.',
+ ]
+
+tests/Functional/Reset/ServicesResetTest.php:64
+
+11) Overblog\GraphQLBundle\Tests\Functional\Reset\ServicesResetTest::testRequestsAreAnsweredAsByAFreshKernel with data set "validation of arguments" ('validator', [['mutation { linkedConstraintsV..."}") }'], ['mutation { simpleValidation(u...im") }'], ['mutation { linkedConstraintsV..."}") }']])
+Pass 1, request #2: mutation { simpleValidation(username: "Tim") }
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+-    'errors' => Array &1 [
+-        0 => Array &2 [
+-            'message' => 'validation',
+-            'locations' => Array &3 [
+-                0 => Array &4 [
+-                    'line' => 1,
+-                    'column' => 12,
+-                ],
+-            ],
+-            'path' => Array &5 [
+-                0 => 'simpleValidation',
+-            ],
+-            'extensions' => Array &6 [
+-                'validation' => Array &7 [
+-                    'username' => Array &8 [
+-                        0 => Array &9 [
+-                            'message' => 'This value is too short. It should have 5 characters or more.',
+-                            'code' => '9ff3fdc4-b214-49db-8718-39c315e33d45',
+-                        ],
+-                    ],
+-                ],
+-            ],
+-        ],
+-    ],
+-    'data' => Array &10 [
+-        'simpleValidation' => null,
+-    ],
++    'exception' => 'RuntimeException',
++    'message' => 'At least one schema should be declared.',
+ ]
+
+tests/Functional/Reset/ServicesResetTest.php:64
+
+12) Overblog\GraphQLBundle\Tests\Functional\Reset\ServicesResetTest::testOneKernelAnswersSeveralHttpRequests
+second request
+Failed asserting that null is identical to Array &0 [
+    'data' => Array &1 [
+        'user' => Array &2 [
+            'friends' => Array &3 [
+                'totalCount' => 4,
+                'edges' => Array &4 [
+                    0 => Array &5 [
+                        'cursor' => 'YXJyYXljb25uZWN0aW9uOjA=',
+                        'node' => Array &6 [
+                            'name' => 'Nick',
+                        ],
+                    ],
+                    1 => Array &7 [
+                        'cursor' => 'YXJyYXljb25uZWN0aW9uOjE=',
+                        'node' => Array &8 [
+                            'name' => 'Lee',
+                        ],
+                    ],
+                ],
+            ],
+        ],
+    ],
+].
+
+tests/Functional/Reset/ServicesResetTest.php:143
+
+13) Overblog\GraphQLBundle\Tests\Functional\Reset\ServicesResetTest::testTheVisibilityOfAFieldIsDecidedForEveryRequest with data set "the admin, then a user" (['admin', 'ryan'])
+Request #2, as ryan
+Failed asserting that null is identical to Array &0 [
+    'errors' => Array &1 [
+        0 => Array &2 [
+            'message' => 'Cannot query field "privateData" on type "ObjectWithPrivateField".',
+            'locations' => Array &3 [
+                0 => Array &4 [
+                    'line' => 1,
+                    'column' => 17,
+                ],
+            ],
+        ],
+    ],
+].
+
+tests/Functional/Reset/ServicesResetTest.php:168
+
+14) Overblog\GraphQLBundle\Tests\Functional\Reset\ServicesResetTest::testTheVisibilityOfAFieldIsDecidedForEveryRequest with data set "a user, then the admin" (['ryan', 'admin'])
+Request #2, as admin
+Failed asserting that null is identical to Array &0 [
+    'data' => Array &1 [
+        'object' => Array &2 [
+            'name' => 'His name',
+            'privateData' => 'ThisIsPrivate',
+        ],
+    ],
+].
+
+tests/Functional/Reset/ServicesResetTest.php:168
+
+15) Overblog\GraphQLBundle\Tests\Functional\Reset\ServicesResetTest::testTheVisibilityOfAFieldIsDecidedForEveryRequest with data set "the admin twice" (['admin', 'admin'])
+Request #2, as admin
+Failed asserting that null is identical to Array &0 [
+    'data' => Array &1 [
+        'object' => Array &2 [
+            'name' => 'His name',
+            'privateData' => 'ThisIsPrivate',
+        ],
+    ],
+].
+
+tests/Functional/Reset/ServicesResetTest.php:168
+
+16) Overblog\GraphQLBundle\Tests\Functional\Reset\ServicesResetTest::testSchemasAreStillDeclaredAfterAReset
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+-Array &0 [
+-    0 => 'public',
+-    1 => 'internal',
+-]
++Array &0 []
+
+tests/Functional/Reset/ServicesResetTest.php:194
+
+ERRORS!
+Tests: 17, Assertions: 34, Errors: 1, Failures: 16.
