@@ -502,3 +502,11 @@ OPcache + preload + JIT, 8 workers, master -> branch -> branch + document cache:
 Backends are 25 .. 65 % of the wall time (search: 3.2 of 4.9 ms). The gain of the request path
 survives real I/O, smaller in relative terms than in the synthetic scenarios, as expected.
 
+### Reset audit, last part: the benchmark application
+
+`ShopRepository` kept its batch loaders and the category tree for the lifetime of the service, and
+`IoStats` is static: correct on PHP-FPM, wrong when a kernel is kept. `ShopRepository` now implements
+`ResetInterface` (loaders cleared, category tree dropped, counters zeroed). `app/bin/reset-check.php`
+passes on baseline and optimized: 5 round trips, none when repeated in the same request, 5 again
+after a reset. The image was rebuilt for this after all measurements; under FPM the method is never
+called, and the seven shop operations still answer identically on the three variants.

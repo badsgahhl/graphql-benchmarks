@@ -100,6 +100,20 @@ Everything in `src/` that changes after construction, outside of the container b
 Read in the code, not exercised at run time: the static queue of graphql-php's `SyncPromise` after a
 request that ends with an exception.
 
+## The benchmark application itself
+
+The shop example of this repository keeps caches of one request in a service: the batch loaders and the
+category tree of `App\Shop\ShopRepository`, and the I/O counters of `App\Shop\IoStats`. On PHP-FPM they
+end with the request. `ShopRepository` implements `ResetInterface` so that they also end with the request
+when the kernel is kept. `app/bin/reset-check.php` checks it against MariaDB and Memcached: after a reset
+the counters are at zero and the same work needs the same 5 round trips again, instead of none.
+
+    BENCH_SCHEMA=shop docker compose --profile shop up -d
+    docker compose exec -e BENCH_SCHEMA=shop fpm-optimized php bin/reset-check.php
+
+The other services of the application hold no state (`Viewer` reads the request stack, `Database` and
+`Cache` keep their connection).
+
 ## Options
 
 | | What | Effect |

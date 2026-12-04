@@ -8,12 +8,13 @@ use App\Shop\Model\Customer;
 use App\Shop\Model\Order;
 use App\Shop\Model\Product;
 use GraphQL\Deferred;
+use Symfony\Contracts\Service\ResetInterface;
 
 /**
  * All statements of the shop. Everything that is asked for once per parent object (the category
  * of a product, the author of a review, the items of an order) goes through a batch loader.
  */
-final class ShopRepository
+final class ShopRepository implements ResetInterface
 {
     private const PRODUCT_COLUMNS = 'id, category_id, sku, name, description, price_cents, currency, stock, rating_avg, rating_count, created_at';
 
@@ -279,6 +280,21 @@ final class ShopRepository
 
             return new Order($orderId, $customerId, 'paid', $total, date('Y-m-d H:i:s'));
         });
+    }
+
+    /**
+     * The loaders and the category tree are caches of one request. PHP-FPM drops them with the request;
+     * a runtime that keeps the kernel calls this between two requests (tag "kernel.reset", autoconfigured).
+     */
+    public function reset(): void
+    {
+        $this->products->clear();
+        $this->customers->clear();
+        $this->orderItems->clear();
+        $this->reviews = [];
+        $this->categories = null;
+        IoStats::$ns = 0;
+        IoStats::$calls = 0;
     }
 
     /**

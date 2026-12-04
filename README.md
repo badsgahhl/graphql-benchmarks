@@ -31,6 +31,7 @@ measured, changed and rejected, in order.
 |---|---|
 | `app/` | The Symfony application under test: in-memory resolvers (no I/O), `/noop` route as framework floor |
 | `app/src/Shop/`, `app/config/graphql-shop/` | Shop schema (`BENCH_SCHEMA=shop`): resolvers on MariaDB and Memcached, batched with `Deferred` |
+| `app/bin/reset-check.php` | Checks that the shop services keep nothing between two requests of one kernel |
 | `app/bin/generate-schema.php` | YAML schema: a small catalog plus N generated filler types and resolvers |
 | `app/bin/generate-attributes.php` | Attribute schema: N entities = 4N + 2 PHP attribute classes (type, enum, input, provider) |
 | `app/bin/compile-bench.php`, `compile-probe.php` | Cold `cache:warmup` in a fresh process per round, with an in-process probe |
