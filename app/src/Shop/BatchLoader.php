@@ -49,4 +49,13 @@ final class BatchLoader
         $this->loaded[$key] = $value;
         unset($this->queue[$key]);
     }
+
+    /**
+     * Forgets everything: what was loaded for one request must not answer the next one.
+     */
+    public function clear(): void
+    {
+        $this->queue = [];
+        $this->loaded = [];
+    }
 }
