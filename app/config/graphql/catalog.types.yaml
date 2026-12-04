@@ -1,0 +1,89 @@
+Mutation:
+    type: object
+    config:
+        fields:
+            addReview:
+                type: Review
+                args:
+                    input: { type: ReviewInput! }
+                resolve: '@=mutation("add_review", args["input"])'
+
+Product:
+    type: object
+    config:
+        description: A product of the catalog
+        fields:
+            id: ID!
+            sku: String!
+            name: String!
+            description: String
+            price: Float!
+            currency: String!
+            inStock: Boolean!
+            rating: Float
+            tags: '[String!]!'
+            category:
+                type: Category
+                resolve: '@=query("product_category", value)'
+            variants:
+                type: '[Variant!]!'
+                resolve: '@=query("product_variants", value)'
+            reviews:
+                type: '[Review!]!'
+                args:
+                    first: { type: Int, defaultValue: 3 }
+                resolve: '@=query("product_reviews", value, args["first"])'
+
+Category:
+    type: object
+    config:
+        fields:
+            id: ID!
+            name: String!
+            slug: String!
+
+Variant:
+    type: object
+    config:
+        fields:
+            id: ID!
+            sku: String!
+            price: Float!
+            stock: Int!
+            attributes: '[Attribute!]!'
+
+Attribute:
+    type: object
+    config:
+        fields:
+            name: String!
+            value: String!
+
+Review:
+    type: object
+    config:
+        fields:
+            id: ID!
+            rating: Int!
+            title: String!
+            body: String
+            author: User
+
+User:
+    type: object
+    config:
+        fields:
+            id: ID!
+            name: String!
+            email:
+                type: String
+                access: '@=value["id"] > 0'
+
+ReviewInput:
+    type: input-object
+    config:
+        fields:
+            productId: ID!
+            rating: Int!
+            title: String!
+            body: String

@@ -1,0 +1,13 @@
+/.env
+/bundle/
+/app/vendor/
+/app/var/
+/app/config/graphql/generated.types.yaml
+/app/config/reference.php
+/app/src/GraphQL/Filler/
+/app/src/GraphQL/Attr/
+/docker/certs/*.crt
+/results/logs/
+/results/*.folded
+/results/*.memlog.csv
+/scripts/__pycache__/

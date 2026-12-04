@@ -1,0 +1,1 @@
+{"query": "mutation AddReview($input: ReviewInput!) {\n  addReview(input: $input) { id rating title body author { id name } }\n}\n", "variables": {"input": {"productId": "42", "rating": 5, "title": "Great", "body": "Works as expected."}}, "operationName": "AddReview"}

@@ -1,0 +1,1 @@
+{"query": "query Product($id: ID!) {\n  product(id: $id) {\n    id sku name description price currency inStock rating tags\n    category { id name slug }\n    variants { id sku price stock attributes { name value } }\n    reviews(first: 3) { id rating title body author { id name email } }\n  }\n}\n", "variables": {"id": "42"}, "operationName": "Product"}

@@ -1,0 +1,7 @@
+overblog_graphql_endpoint:
+    resource: "@OverblogGraphQLBundle/Resources/config/routing/graphql.yml"
+    prefix: /graphql
+
+noop:
+    path: /noop
+    controller: App\Controller\NoopController

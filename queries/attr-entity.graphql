@@ -1,0 +1,7 @@
+query Entity($id: Int!) {
+  entity5(id: $id) {
+    id name summary score active status legacyTitle label(prefix: "no ")
+    next { id name status label }
+    related { id name }
+  }
+}

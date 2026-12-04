@@ -1,0 +1,3 @@
+mutation AddReview($input: ReviewInput!) {
+  addReview(input: $input) { id rating title body author { id name } }
+}

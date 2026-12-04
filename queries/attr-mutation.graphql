@@ -1,0 +1,3 @@
+mutation Update($id: Int!, $input: Entity5Input!) {
+  updateEntity5(id: $id, input: $input) { id name summary active status }
+}

@@ -1,0 +1,1 @@
+{"query": "query Entity($id: Int!) {\n  entity5(id: $id) {\n    id name summary score active status legacyTitle label(prefix: \"no \")\n    next { id name status label }\n    related { id name }\n  }\n}\n", "variables": {"id": 7}}
