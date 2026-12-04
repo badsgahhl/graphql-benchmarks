@@ -1,0 +1,5 @@
+query Home {
+  shopCategories { id name slug productCount parent { id name } }
+  shopTopProducts(first: 8) { id name price currency rating ratingCount inStock category { id name } }
+  shopMe { id name cart { lineCount quantity lines { quantity product { id name price } } } }
+}

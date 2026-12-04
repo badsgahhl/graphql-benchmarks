@@ -11,7 +11,8 @@ if [ "${BENCH_EXCIMER:-0}" = "1" ]; then
     printf 'extension=excimer.so\nauto_prepend_file=/srv/app/excimer-prepend.php\n' > "$conf"/zz-excimer.ini
 fi
 
-# Schema of the app: YAML types (+ filler types) or generated attribute classes.
+# Schema of the app: YAML types (+ filler types; BENCH_SCHEMA=shop adds config/graphql-shop) or
+# generated attribute classes.
 rm -rf src/GraphQL/Filler src/GraphQL/Attr config/graphql/generated.types.yaml
 if [ "${BENCH_SCHEMA:-yaml}" = "attribute" ]; then
     php bin/generate-attributes.php "${BENCH_ENTITIES:-300}" 2>&1

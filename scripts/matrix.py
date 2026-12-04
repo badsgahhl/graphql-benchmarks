@@ -58,8 +58,10 @@ def main():
         subprocess.run(['docker', 'compose', 'up', '-d', '--no-deps', 'nginx'], cwd=ROOT, env=env, check=True, capture_output=True)
         wait_ready([PORTS[v] for v in variants])
         out = f'{args.out}-{config}.json'
+        # without OPcache a request takes 10 to 50 times longer: fewer of them say the same
+        requests = args.requests if config != 'no-opcache' else max(40, args.requests // 5)
         subprocess.run([sys.executable, os.path.join(HERE, 'bench.py'), '--variants', ','.join(f'{v}={PORTS[v]}' for v in variants),
-                        '--scenarios', scenarios, '--rounds', str(args.rounds), '--requests', str(args.requests),
+                        '--scenarios', scenarios, '--rounds', str(args.rounds), '--requests', str(requests),
                         '--duration', str(args.duration), '--label', config, '--out', out], check=True, capture_output=True)
         results[config] = json.load(open(out))['summary']
         os.remove(out)

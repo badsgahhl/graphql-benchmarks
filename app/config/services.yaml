@@ -15,3 +15,5 @@ services:
             - '../src/Model/'
             # attribute schema: registered in config/packages/graphql.php (BENCH_SCHEMA=attribute)
             - '../src/GraphQL/Attr/'
+            # shop scenarios: registered in config/packages/shop.php (BENCH_SCHEMA=shop)
+            - '../src/Shop/'

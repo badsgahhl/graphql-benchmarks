@@ -1,0 +1,8 @@
+query ProductPage($id: ID!) {
+  shopProduct(id: $id) {
+    id sku name description price currency inStock stock rating ratingCount createdAt
+    category { id name slug parent { id name slug } }
+    reviews(first: 5) { id rating title body createdAt author { id name } }
+    related(first: 4) { id name price currency rating inStock }
+  }
+}

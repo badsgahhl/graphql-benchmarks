@@ -1,0 +1,1 @@
+{"query": "mutation Checkout($input: PlaceOrderInput!) {\n  placeOrder(input: $input) {\n    status total\n    items { quantity unitPrice total product { id sku name } }\n  }\n}\n", "variables": {"input": {"lines": [{"productId": "42", "quantity": 1}, {"productId": "4711", "quantity": 2}]}}, "operationName": "Checkout"}

@@ -1,0 +1,9 @@
+query Account {
+  shopMe {
+    id name email createdAt
+    orders(first: 5) {
+      id number status total createdAt
+      items { id quantity unitPrice total product { id sku name price } }
+    }
+  }
+}

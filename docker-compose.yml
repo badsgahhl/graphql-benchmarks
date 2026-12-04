@@ -19,7 +19,8 @@ x-fpm: &fpm
 
 x-env: &env
     BENCH_FPM_CHILDREN: ${BENCH_FPM_CHILDREN:-4}
-    # yaml: catalog schema + BENCH_FILLER_TYPES filler types, attribute: BENCH_ENTITIES generated entities
+    # yaml: catalog schema + BENCH_FILLER_TYPES filler types, attribute: BENCH_ENTITIES generated entities,
+    # shop: yaml + the shop types on MariaDB and Memcached (start those with --profile shop)
     BENCH_SCHEMA: ${BENCH_SCHEMA:-yaml}
     BENCH_FILLER_TYPES: ${BENCH_FILLER_TYPES:-300}
     BENCH_ENTITIES: ${BENCH_ENTITIES:-300}
@@ -29,6 +30,7 @@ x-env: &env
     BENCH_EXCIMER: ${BENCH_EXCIMER:-0}
     # 0 = start with an empty var/cache: the first request builds the Symfony container
     BENCH_WARMUP: ${BENCH_WARMUP:-1}
+    SHOP_DB_PERSISTENT: ${SHOP_DB_PERSISTENT:-0}
 
 services:
     fpm-baseline:
@@ -69,6 +71,34 @@ services:
         volumes:
             - sock:/sock
             - ./docker/nginx.conf:/etc/nginx/nginx.conf:ro
+
+    # Backends of the shop scenarios (scripts/shop.py): docker compose --profile shop up -d
+    # No data volume is declared for MariaDB: a recreated container starts from docker/mariadb/init.sql again.
+    mariadb:
+        image: mariadb:11.8
+        profiles: [shop]
+        network_mode: host
+        environment:
+            MARIADB_ROOT_PASSWORD: bench
+            MARIADB_DATABASE: shop
+            MARIADB_USER: shop
+            MARIADB_PASSWORD: shop
+        command:
+            - --bind-address=127.0.0.1
+            - --port=3306
+            - --skip-name-resolve
+            - --max-connections=200
+            - --innodb-buffer-pool-size=512M
+            # the benchmark is not about the disk of the machine it runs on
+            - --innodb-flush-log-at-trx-commit=2
+        volumes:
+            - ./docker/mariadb/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+
+    memcached:
+        image: memcached:1.6-alpine
+        profiles: [shop]
+        network_mode: host
+        command: [memcached, -l, 127.0.0.1, -p, "11211", -m, "64", -c, "1024"]
 
 volumes:
     sock:

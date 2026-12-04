@@ -17,6 +17,9 @@ measure the branch `perf/fpm-high-throughput` of
 | Container compile | `scripts/compile-bench.py` | Time and memory of a cold `cache:warmup` with thousands of attribute classes |
 | Per-commit ladder | `scripts/ladder.py` | What does every single commit of a range change, compared with its parent? |
 | Regression check | `scripts/regression.py` | Do all variants answer byte-identically (queries, errors, introspection, CLI)? |
+| Test apps of the bundle | `scripts/testcases-diff.py` | Same generated types, SDL, introspection and resolvers for every test app of the bundle? |
+| Test suite of the baseline | `scripts/baseline-tests.sh` | Do the unmodified tests of the baseline pass against the other source? |
+| Shop scenarios | `scripts/shop.py` | What is left of the difference when resolvers wait for MariaDB and Memcached? |
 
 Results are in [`results/`](results/), the summary is [below](#results). `WORKLOG.md` records what was
 measured, changed and rejected, in order.
@@ -26,12 +29,14 @@ measured, changed and rejected, in order.
 | Path | Purpose |
 |---|---|
 | `app/` | The Symfony application under test: in-memory resolvers (no I/O), `/noop` route as framework floor |
+| `app/src/Shop/`, `app/config/graphql-shop/` | Shop schema (`BENCH_SCHEMA=shop`): resolvers on MariaDB and Memcached, batched with `Deferred` |
 | `app/bin/generate-schema.php` | YAML schema: a small catalog plus N generated filler types and resolvers |
 | `app/bin/generate-attributes.php` | Attribute schema: N entities = 4N + 2 PHP attribute classes (type, enum, input, provider) |
 | `app/bin/compile-bench.php`, `compile-probe.php` | Cold `cache:warmup` in a fresh process per round, with an in-process probe |
 | `bundle/` | Checkouts of the bundle variants (not versioned, see `scripts/setup-bundle.sh`) |
-| `docker/`, `docker-compose.yml` | PHP-FPM image (OPcache, APCu, excimer), FPM pool, nginx; one FPM service per variant |
-| `queries/` | The GraphQL requests of the scenarios |
+| `docker/`, `docker-compose.yml` | PHP-FPM image (OPcache, APCu, excimer, pdo_mysql, memcached), FPM pool, nginx; one FPM service per variant; MariaDB and Memcached in the profile `shop` |
+| `docker/mariadb/init.sql` | Schema and deterministic seed of the shop: 5 000 products, 2 000 customers, 30 000 reviews, 20 000 orders |
+| `queries/`, `queries/shop/` | The GraphQL requests of the scenarios |
 | `scripts/` | Benchmark drivers and report helpers (Python 3, standard library only) |
 
 ## Run
@@ -53,7 +58,7 @@ Environment variables of `docker compose up`:
 
 | Variable | Default | |
 |---|---|---|
-| `BENCH_SCHEMA` | `yaml` | `yaml` (catalog + filler types) or `attribute` (generated attribute classes) |
+| `BENCH_SCHEMA` | `yaml` | `yaml` (catalog + filler types), `attribute` (generated attribute classes) or `shop` (`yaml` plus the shop types; needs `--profile shop`) |
 | `BENCH_FILLER_TYPES` | 300 | Size of the YAML schema |
 | `BENCH_ENTITIES` | 300 | Size of the attribute schema (N entities = 3N + 2 GraphQL types, 2N + 1 queries, N mutations) |
 | `BENCH_FPM_CHILDREN` | 4 | `pm.max_children` |
@@ -62,6 +67,7 @@ Environment variables of `docker compose up`:
 | `BENCH_JIT` | 0 | 1 enables the tracing JIT |
 | `BENCH_WARMUP` | 1 | 0 starts with an empty `var/cache`: the first request builds the container |
 | `BENCH_EXCIMER` | 0 | 1 records a sampling profile per request in `results/logs/excimer-<variant>.folded` |
+| `SHOP_DB_PERSISTENT` | 0 | 1 keeps the database connection of an FPM worker open between requests |
 
 The other benchmarks:
 
@@ -80,6 +86,13 @@ python3 scripts/compile-bench.py --entities 1000 --variants optimized --profile 
 
 # every commit of a branch against its parent
 python3 scripts/ladder.py --repo bundle/optimized --range 19d06d30..HEAD --compile --runtime
+
+# shop scenarios on MariaDB + Memcached: OPcache only, and OPcache + preload + JIT (8 FPM workers per variant)
+python3 scripts/shop.py --out results/shop
+
+# the bundle's own tests and test apps as a regression check (needs PHP and a checkout with dev dependencies)
+scripts/baseline-tests.sh bundle/baseline bundle/optimized
+python3 scripts/testcases-diff.py --dev bundle/optimized --baseline bundle/baseline --candidate bundle/optimized
 ```
 
 ## Method
@@ -104,6 +117,35 @@ Scenarios of the YAML schema: `noop` (plain Symfony controller), `ping` (`{ ping
 (1 entity, ~65 resolved fields), `list` (50 entities with nested lists, ~2 800 resolved fields,
 45 KiB response), `mutation` (input object + variables). Attribute schema: `attr-entity`,
 `attr-list` (50 entities), `attr-mutation`.
+
+### Shop scenarios
+
+The scenarios above have no I/O on purpose: they show the cost of the bundle and nothing else. The
+shop scenarios (`scripts/shop.py`) put that cost into proportion. The schema is the YAML schema plus
+14 shop types; the resolvers read MariaDB 11.8 (PDO, prepared statements, one connection per request)
+and Memcached (persistent connection per FPM worker), nested lists are batched with `Deferred`.
+
+| Scenario | Operation | Backends |
+|---|---|---|
+| `home` | categories, top sellers, cart of the visitor (a third of the visitors is signed in) | Memcached (category tree, top sellers, cart), MariaDB for the products |
+| `listing` | a page of 24 products of a category, four sort orders | MariaDB: page, count, categories batched |
+| `product` | product, category path, 5 reviews with authors, 4 related products | MariaDB: 5 statements |
+| `search` | products by name (`LIKE`), with count | MariaDB |
+| `account` | the customer and their last 5 orders with items; three fields behind an `access` expression | MariaDB: 4 statements |
+| `cart-add` | mutation, cart kept in Memcached | Memcached, MariaDB for the products |
+| `checkout` | mutation: an order with 1-3 lines in one transaction | MariaDB: transaction with 4 statements |
+
+The variables change with every request (the same sequence for every variant; products are drawn
+log-uniformly, so a few of them get most of the traffic). Three passes per runtime configuration:
+the responses of the variants are compared, then CPU time, time spent waiting for the backends
+(`X-Bench-Io-Us`), round trips and peak heap are measured per scenario, then `wrk` drives a weighted
+mix of all scenarios (`scripts/shop-mix.lua`: 30 % listing, 25 % product, 15 % home, 10 % search,
+10 % account, 5 % cart-add, 5 % checkout) against one variant at a time.
+
+The runtime configuration follows the usual recommendations for Symfony on FPM: warmed cache,
+authoritative class map, OPcache with `validate_timestamps=0`, `opcache.preload` of the container,
+tracing JIT, `pm = static`. MariaDB runs with `innodb_flush_log_at_trx_commit=2`, since the disk of
+the benchmark machine is not the subject. Everything shares the same cores: compare the variants.
 
 ## Results
 

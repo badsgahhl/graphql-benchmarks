@@ -9,6 +9,9 @@
  *
  * OPcache is off for the measured process unless BENCH_COMPILE_INI says otherwise
  * (comma separated ini settings, e.g. "opcache.enable_cli=1,opcache.file_cache=/tmp/opcache").
+ *
+ * BENCH_COMPILE_REBUILD=1 measures a rebuild instead of a cold build: the cache is built once (not
+ * measured), then every round edits one attribute class and runs cache:warmup on the existing cache.
  */
 $env = $argv[1] ?? 'prod';
 $rounds = max(1, (int) ($argv[2] ?? 5));
@@ -22,12 +25,30 @@ $rm = static function (string $dir): void {
     }
 };
 
+$rebuild = '1' === getenv('BENCH_COMPILE_REBUILD');
+$edited = $root.'/src/GraphQL/Attr/Model/Entity5.php';
+$touched = 0;
+
 $samples = [];
-for ($i = 0; $i < $rounds + 1; ++$i) {
+for ($i = $rebuild ? -1 : 0; $i < $rounds + 1; ++$i) {
     if ($i === $rounds && !$profile) {
         break;
     }
-    $rm($root.'/var/cache');
+    if (!$rebuild || -1 === $i) {
+        $rm($root.'/var/cache');
+    } else {
+        // what a developer does: change one description of one class
+        $code = (string) file_get_contents($edited);
+        $code = preg_replace("/description: '[^']*'/", "description: 'Edited ".(++$touched)."'", $code, 1, $count);
+        if (1 !== $count) {
+            fwrite(STDERR, "nothing to edit in $edited\n");
+            exit(1);
+        }
+        file_put_contents($edited, $code);
+        // later than the cache: resources are compared by modification time, in seconds
+        touch($edited, time() + $touched);
+        clearstatcache();
+    }
     $cmd = [PHP_BINARY, '-d', 'memory_limit=-1', '-d', 'opcache.enable_cli=0', '-d', 'auto_prepend_file='.__DIR__.'/compile-probe.php'];
     foreach (array_filter(array_map('trim', explode(',', (string) getenv('BENCH_COMPILE_INI')))) as $ini) {
         array_push($cmd, '-d', $ini);
@@ -47,7 +68,7 @@ for ($i = 0; $i < $rounds + 1; ++$i) {
         fwrite(STDERR, $stdout.$stderr);
         exit($code);
     }
-    if ($i < $rounds) {
+    if ($i >= 0 && $i < $rounds) {
         $samples[] = json_decode((string) file_get_contents($out), true, 512, JSON_THROW_ON_ERROR);
     }
 }

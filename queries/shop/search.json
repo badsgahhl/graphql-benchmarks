@@ -1,0 +1,1 @@
+{"query": "query Search($term: String!) {\n  shopSearch(term: $term, first: 10) {\n    totalCount hasMore\n    items { id name price currency rating ratingCount inStock category { id name } }\n  }\n}\n", "variables": {"term": "Carbon frame"}, "operationName": "Search"}

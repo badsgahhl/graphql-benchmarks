@@ -1,0 +1,6 @@
+query Listing($category: ID!, $first: Int!, $offset: Int!, $sort: ShopProductSort!) {
+  shopProducts(categoryId: $category, first: $first, offset: $offset, sort: $sort) {
+    totalCount hasMore
+    items { id sku name price currency inStock rating ratingCount category { id name slug } }
+  }
+}

@@ -1,0 +1,7 @@
+37 test cases written to baseline.json
+39 test cases written to candidate.json
+37 test cases compared (baseline only: -, candidate only: ['documentCache', 'documentCachePublic']).
+
+
+34 of 37 test cases boot (the others are expected to fail, with the same error on both sides unless listed above).
+0 unexpected difference(s).

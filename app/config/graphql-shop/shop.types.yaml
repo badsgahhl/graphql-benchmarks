@@ -1,0 +1,204 @@
+# Shop scenarios (BENCH_SCHEMA=shop): types backed by MariaDB and Memcached.
+# The root types extend the ones of the catalog schema, so the schema keeps its size.
+ShopQuery:
+    type: object
+    inherits: [Query]
+    config:
+        fields:
+            shopProduct:
+                type: ShopProduct
+                args:
+                    id: { type: ID! }
+                resolve: '@=query("shop_product", args["id"])'
+            shopProducts:
+                type: ShopProductPage!
+                args:
+                    categoryId: { type: ID! }
+                    first: { type: Int, defaultValue: 24 }
+                    offset: { type: Int, defaultValue: 0 }
+                    sort: { type: ShopProductSort, defaultValue: RATING }
+                resolve: '@=query("shop_products", args)'
+            shopSearch:
+                type: ShopProductPage!
+                args:
+                    term: { type: String! }
+                    first: { type: Int, defaultValue: 10 }
+                resolve: '@=query("shop_search", args["term"], args["first"])'
+            shopCategories:
+                type: '[ShopCategory!]!'
+                resolve: '@=query("shop_categories")'
+            shopTopProducts:
+                type: '[ShopProduct!]!'
+                args:
+                    first: { type: Int, defaultValue: 8 }
+                resolve: '@=query("shop_top_products", args["first"])'
+            shopMe:
+                type: ShopCustomer
+                resolve: '@=query("shop_me")'
+
+ShopMutation:
+    type: object
+    inherits: [Mutation]
+    config:
+        fields:
+            addToCart:
+                type: ShopCart!
+                args:
+                    productId: { type: ID! }
+                    quantity: { type: Int, defaultValue: 1 }
+                resolve: '@=mutation("shop_add_to_cart", args["productId"], args["quantity"])'
+            placeOrder:
+                type: ShopOrder!
+                args:
+                    input: { type: PlaceOrderInput! }
+                resolve: '@=mutation("shop_place_order", args["input"])'
+
+ShopProductSort:
+    type: enum
+    config:
+        values:
+            RATING: { value: RATING }
+            PRICE_ASC: { value: PRICE_ASC }
+            PRICE_DESC: { value: PRICE_DESC }
+            NEWEST: { value: NEWEST }
+
+ShopProductPage:
+    type: object
+    config:
+        fields:
+            totalCount: Int!
+            hasMore: Boolean!
+            items: '[ShopProduct!]!'
+
+ShopProduct:
+    type: object
+    config:
+        description: A product, read from MariaDB
+        fields:
+            id: ID!
+            sku: String!
+            name: String!
+            description: String
+            price: Float!
+            currency: String!
+            inStock: Boolean!
+            stock: Int!
+            rating: Float
+            ratingCount: Int!
+            createdAt: String!
+            category:
+                type: ShopCategory
+                resolve: '@=query("shop_category", value.getCategoryId())'
+            reviews:
+                type: '[ShopReview!]!'
+                args:
+                    first: { type: Int, defaultValue: 5 }
+                resolve: '@=query("shop_product_reviews", value, args["first"])'
+            related:
+                type: '[ShopProduct!]!'
+                args:
+                    first: { type: Int, defaultValue: 4 }
+                resolve: '@=query("shop_related", value, args["first"])'
+
+ShopCategory:
+    type: object
+    config:
+        description: A category, read from Memcached
+        fields:
+            id: ID!
+            name: String!
+            slug: String!
+            productCount: Int!
+            parent:
+                type: ShopCategory
+                resolve: '@=query("shop_category", value["parentId"])'
+
+ShopReview:
+    type: object
+    config:
+        fields:
+            id: ID!
+            rating: Int!
+            title: String!
+            body: String
+            createdAt: String!
+            author:
+                type: ShopCustomer
+                resolve: '@=query("shop_customer", value["customerId"])'
+
+ShopCustomer:
+    type: object
+    config:
+        fields:
+            id: ID!
+            name: String!
+            email:
+                type: String
+                # only the customer the request is made for
+                access: '@=service("App\\Shop\\Viewer").isCustomer(value.getId())'
+            createdAt: String!
+            orders:
+                type: '[ShopOrder!]!'
+                args:
+                    first: { type: Int, defaultValue: 5 }
+                access: '@=service("App\\Shop\\Viewer").isCustomer(value.getId())'
+                resolve: '@=query("shop_orders", value, args["first"])'
+            cart:
+                type: ShopCart
+                access: '@=service("App\\Shop\\Viewer").isCustomer(value.getId())'
+                resolve: '@=query("shop_cart", value)'
+
+ShopOrder:
+    type: object
+    config:
+        fields:
+            id: ID!
+            number: String!
+            status: String!
+            total: Float!
+            createdAt: String!
+            items:
+                type: '[ShopOrderItem!]!'
+                resolve: '@=query("shop_order_items", value)'
+
+ShopOrderItem:
+    type: object
+    config:
+        fields:
+            id: ID!
+            quantity: Int!
+            unitPrice: Float!
+            total: Float!
+            product:
+                type: ShopProduct
+                resolve: '@=query("shop_cart_line_product", value["productId"])'
+
+ShopCart:
+    type: object
+    config:
+        fields:
+            lineCount: Int!
+            quantity: Int!
+            lines: '[ShopCartLine!]!'
+
+ShopCartLine:
+    type: object
+    config:
+        fields:
+            quantity: Int!
+            product:
+                type: ShopProduct
+                resolve: '@=query("shop_cart_line_product", value["productId"])'
+
+PlaceOrderInput:
+    type: input-object
+    config:
+        fields:
+            lines: { type: '[OrderLineInput!]!' }
+
+OrderLineInput:
+    type: input-object
+    config:
+        fields:
+            productId: { type: ID! }
+            quantity: { type: Int! }
