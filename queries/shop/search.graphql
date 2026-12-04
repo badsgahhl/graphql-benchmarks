@@ -1,0 +1,6 @@
+query Search($term: String!) {
+  shopSearch(term: $term, first: 10) {
+    totalCount hasMore
+    items { id name price currency rating ratingCount inStock category { id name } }
+  }
+}

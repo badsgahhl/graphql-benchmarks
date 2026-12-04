@@ -7,68 +7,68 @@
  },
  {
   "name": "c01",
-  "sha": "cf86e68e",
+  "sha": "e87f0980",
   "subject": "Load the generated class map on kernel boot without the type generator",
-  "src": "/home/user/graphql-benchmarks/bundle/ladder/c01-cf86e68e/src"
+  "src": "/home/user/graphql-benchmarks/bundle/ladder/c01-e87f0980/src"
  },
  {
   "name": "c02",
-  "sha": "e89d97a7",
+  "sha": "df5409b9",
   "subject": "Register types, queries and mutations as constant maps behind a service locator",
-  "src": "/home/user/graphql-benchmarks/bundle/ladder/c02-e89d97a7/src"
+  "src": "/home/user/graphql-benchmarks/bundle/ladder/c02-df5409b9/src"
  },
  {
   "name": "c03",
-  "sha": "45abca74",
+  "sha": "ca148902",
   "subject": "Build field definitions only for the fields a query uses",
-  "src": "/home/user/graphql-benchmarks/bundle/ladder/c03-45abca74/src"
+  "src": "/home/user/graphql-benchmarks/bundle/ladder/c03-ca148902/src"
  },
  {
   "name": "c04",
-  "sha": "c7f27811",
+  "sha": "48c79092",
   "subject": "Trim the per-field overhead of resolver wrappers and the default resolver",
-  "src": "/home/user/graphql-benchmarks/bundle/ladder/c04-c7f27811/src"
+  "src": "/home/user/graphql-benchmarks/bundle/ladder/c04-48c79092/src"
  },
  {
   "name": "c05",
-  "sha": "59ad0a53",
+  "sha": "048bfa2d",
   "subject": "Add an opt-in cache for parsed and validated documents",
-  "src": "/home/user/graphql-benchmarks/bundle/ladder/c05-59ad0a53/src"
+  "src": "/home/user/graphql-benchmarks/bundle/ladder/c05-048bfa2d/src"
  },
  {
   "name": "c06",
-  "sha": "660b7655",
+  "sha": "4871ce35",
   "subject": "Index attribute metadata instead of rescanning it for every type",
-  "src": "/home/user/graphql-benchmarks/bundle/ladder/c06-660b7655/src"
+  "src": "/home/user/graphql-benchmarks/bundle/ladder/c06-4871ce35/src"
  },
  {
   "name": "c07",
-  "sha": "1f527390",
+  "sha": "6a7b6a37",
   "subject": "Generate types once per cache warmup and only write changed files",
-  "src": "/home/user/graphql-benchmarks/bundle/ladder/c07-1f527390/src"
+  "src": "/home/user/graphql-benchmarks/bundle/ladder/c07-6a7b6a37/src"
  },
  {
   "name": "c08",
-  "sha": "0a22ee25",
+  "sha": "5330493f",
   "subject": "Register generated types as one class map instead of one service per type",
-  "src": "/home/user/graphql-benchmarks/bundle/ladder/c08-0a22ee25/src"
+  "src": "/home/user/graphql-benchmarks/bundle/ladder/c08-5330493f/src"
  },
  {
   "name": "c09",
-  "sha": "ff91b6ea",
+  "sha": "a7403f5c",
   "subject": "Process the types configuration in chunks",
-  "src": "/home/user/graphql-benchmarks/bundle/ladder/c09-ff91b6ea/src"
+  "src": "/home/user/graphql-benchmarks/bundle/ladder/c09-a7403f5c/src"
  },
  {
   "name": "c10",
-  "sha": "a73b2ea6",
+  "sha": "e44d2f4f",
   "subject": "Hand the types configuration to the generator packed instead of as a parameter",
-  "src": "/home/user/graphql-benchmarks/bundle/ladder/c10-a73b2ea6/src"
+  "src": "/home/user/graphql-benchmarks/bundle/ladder/c10-e44d2f4f/src"
  },
  {
   "name": "c11",
-  "sha": "296256b5",
+  "sha": "77c26d1d",
   "subject": "Bound the caches used while generating types",
-  "src": "/home/user/graphql-benchmarks/bundle/ladder/c11-296256b5/src"
+  "src": "/home/user/graphql-benchmarks/bundle/ladder/c11-77c26d1d/src"
  }
 ]

@@ -1,0 +1,6 @@
+mutation AddToCart($product: ID!, $quantity: Int!) {
+  addToCart(productId: $product, quantity: $quantity) {
+    lineCount quantity
+    lines { quantity product { id name price currency inStock } }
+  }
+}

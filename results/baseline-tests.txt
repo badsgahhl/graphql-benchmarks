@@ -1,0 +1,54 @@
+PHPUnit 10.5.67 by Sebastian Bergmann and contributors.
+
+Runtime:       PHP 8.3.6
+Configuration: /home/user/graphqlbundle/phpunit.xml.dist
+
+...........S......SS......S...........S......SS................  63 / 714 (  8%)
+...........................................S................... 126 / 714 ( 17%)
+............................................................... 189 / 714 ( 26%)
+............................................................... 252 / 714 ( 35%)
+............................................................... 315 / 714 ( 44%)
+................................EEEEE.......................... 378 / 714 ( 52%)
+............................................................... 441 / 714 ( 61%)
+............................................................... 504 / 714 ( 70%)
+............................................................... 567 / 714 ( 79%)
+............................................................... 630 / 714 ( 88%)
+............................................................... 693 / 714 ( 97%)
+.....................                                           714 / 714 (100%)
+
+Time: 00:11.041, Memory: 108.50 MB
+
+There were 5 errors:
+
+1) Overblog\GraphQLBundle\Tests\Functional\Inheritance\InheritanceTest::testObjectInheritance
+Symfony\Component\DependencyInjection\Exception\ParameterNotFoundException: You have requested a non-existent parameter "overblog_graphql_types.config".
+
+/tmp/baseline-tests-cache/OverblogGraphQLBundle/7.4.25/inheritance/cache/testinheritance/ContainerCjXNXW1/Overblog_GraphQLBundle_Tests_Functional_App_TestKernelTestinheritanceDebugContainer.php:773
+/home/user/graphqlbundle-baseline/tests/Functional/Inheritance/InheritanceTest.php:20
+
+2) Overblog\GraphQLBundle\Tests\Functional\Inheritance\InheritanceTest::testEnumInheritance
+Symfony\Component\DependencyInjection\Exception\ParameterNotFoundException: You have requested a non-existent parameter "overblog_graphql_types.config".
+
+/tmp/baseline-tests-cache/OverblogGraphQLBundle/7.4.25/inheritance/cache/testinheritance/ContainerCjXNXW1/Overblog_GraphQLBundle_Tests_Functional_App_TestKernelTestinheritanceDebugContainer.php:773
+/home/user/graphqlbundle-baseline/tests/Functional/Inheritance/InheritanceTest.php:20
+
+3) Overblog\GraphQLBundle\Tests\Functional\Inheritance\InheritanceTest::testRelayInheritance
+Symfony\Component\DependencyInjection\Exception\ParameterNotFoundException: You have requested a non-existent parameter "overblog_graphql_types.config".
+
+/tmp/baseline-tests-cache/OverblogGraphQLBundle/7.4.25/inheritance/cache/testinheritance/ContainerCjXNXW1/Overblog_GraphQLBundle_Tests_Functional_App_TestKernelTestinheritanceDebugContainer.php:773
+/home/user/graphqlbundle-baseline/tests/Functional/Inheritance/InheritanceTest.php:20
+
+4) Overblog\GraphQLBundle\Tests\Functional\Inheritance\InheritanceTest::testDecoratorTypeShouldRemovedFromFinalConfig
+Symfony\Component\DependencyInjection\Exception\ParameterNotFoundException: You have requested a non-existent parameter "overblog_graphql_types.config".
+
+/tmp/baseline-tests-cache/OverblogGraphQLBundle/7.4.25/inheritance/cache/testinheritance/ContainerCjXNXW1/Overblog_GraphQLBundle_Tests_Functional_App_TestKernelTestinheritanceDebugContainer.php:773
+/home/user/graphqlbundle-baseline/tests/Functional/Inheritance/InheritanceTest.php:20
+
+5) Overblog\GraphQLBundle\Tests\Functional\Inheritance\InheritanceTest::testDecoratorInterfacesShouldMerge
+Symfony\Component\DependencyInjection\Exception\ParameterNotFoundException: You have requested a non-existent parameter "overblog_graphql_types.config".
+
+/tmp/baseline-tests-cache/OverblogGraphQLBundle/7.4.25/inheritance/cache/testinheritance/ContainerCjXNXW1/Overblog_GraphQLBundle_Tests_Functional_App_TestKernelTestinheritanceDebugContainer.php:773
+/home/user/graphqlbundle-baseline/tests/Functional/Inheritance/InheritanceTest.php:20
+
+ERRORS!
+Tests: 714, Assertions: 1719, Errors: 5, Skipped: 8.

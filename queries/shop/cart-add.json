@@ -1,0 +1,1 @@
+{"query": "mutation AddToCart($product: ID!, $quantity: Int!) {\n  addToCart(productId: $product, quantity: $quantity) {\n    lineCount quantity\n    lines { quantity product { id name price currency inStock } }\n  }\n}\n", "variables": {"product": "42", "quantity": 1}, "operationName": "AddToCart"}

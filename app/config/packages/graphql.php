@@ -3,10 +3,27 @@
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 
 // BENCH_SCHEMA=yaml      : types from config/graphql/*.yaml (request-path benchmarks)
+// BENCH_SCHEMA=shop      : the same plus config/graphql-shop/*.yaml (scenarios with a database and a cache)
 // BENCH_SCHEMA=attribute : types from the generated attribute classes in src/GraphQL/Attr
 //                          (container compile benchmarks, see bin/generate-attributes.php)
 return static function (ContainerConfigurator $container): void {
     $projectDir = dirname(__DIR__, 2);
+
+    // BENCH_SCHEMA=shop: the YAML schema plus the shop types (MariaDB, Memcached), whose root types
+    // extend Query and Mutation; services in config/packages/shop.php
+    if ('shop' === getenv('BENCH_SCHEMA')) {
+        $container->extension('overblog_graphql', [
+            'definitions' => [
+                'schema' => ['query' => 'ShopQuery', 'mutation' => 'ShopMutation'],
+                'mappings' => ['types' => [
+                    ['type' => 'yaml', 'dir' => $projectDir.'/config/graphql', 'suffix' => null],
+                    ['type' => 'yaml', 'dir' => $projectDir.'/config/graphql-shop', 'suffix' => null],
+                ]],
+            ],
+        ]);
+
+        return;
+    }
 
     if ('attribute' !== getenv('BENCH_SCHEMA')) {
         $container->extension('overblog_graphql', [

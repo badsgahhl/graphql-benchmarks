@@ -11,6 +11,7 @@ with the variant's bundle source mounted, so the FPM stack is not touched.
 The first variant is the reference of the deltas. "baseline" and "optimized" default to
 bundle/<name>/src (BASELINE_SRC / OPTIMIZED_SRC from the environment or .env override that).
 --php-ini adds settings to the measured PHP process, e.g. opcache.enable_cli=1.
+--rebuild measures what a developer waits for: cache:warmup after editing one attribute class.
 """
 import argparse, json, os, subprocess, sys
 
@@ -43,7 +44,7 @@ def source_of(variant):
     return name, src
 
 
-def run(variant, src, entities, env, rounds, profile_dir, php_ini=''):
+def run(variant, src, entities, env, rounds, profile_dir, php_ini='', rebuild=False):
     profile = ''
     mounts = ['-v', f'{src}:/srv/bundle/src:ro', '-v', f'{ROOT}/app/bin:/srv/app/bin:ro', '-v', f'{ROOT}/app/config:/srv/app/config:ro']
     if profile_dir:
@@ -56,7 +57,7 @@ def run(variant, src, entities, env, rounds, profile_dir, php_ini=''):
         'composer dump-autoload --no-dev --classmap-authoritative --quiet && '
         f'php bin/compile-bench.php {env} {rounds} {profile}'
     )
-    cmd = ['docker', 'run', '--rm', '--network', 'host', '-e', 'BENCH_SCHEMA=attribute', '-e', f'BENCH_COMPILE_INI={php_ini}', *mounts,
+    cmd = ['docker', 'run', '--rm', '--network', 'host', '-e', 'BENCH_SCHEMA=attribute', '-e', f'BENCH_COMPILE_INI={php_ini}', '-e', f'BENCH_COMPILE_REBUILD={int(rebuild)}', *mounts,
            '--entrypoint', 'sh', 'gqlbundle-bench', '-c', script]
     proc = subprocess.run(cmd, capture_output=True, text=True)
     if proc.returncode != 0:
@@ -77,6 +78,7 @@ def main():
     ap.add_argument('--php-ini', default='', help='extra ini settings of the measured process, e.g. "opcache.enable_cli=1,opcache.jit=tracing"')
     ap.add_argument('--rounds', type=int, default=5)
     ap.add_argument('--profile', action='store_true', help='record an excimer profile of one extra round')
+    ap.add_argument('--rebuild', action='store_true', help='measure cache:warmup after editing one attribute class, on an existing cache (use with --envs dev)')
     ap.add_argument('--out', help='path prefix for .md and .json')
     args = ap.parse_args()
 
@@ -86,7 +88,7 @@ def main():
     for entities in [int(x) for x in args.entities.split(',')]:
         for env in args.envs.split(','):
             for variant, src in variants:
-                r = run(variant, src, entities, env, args.rounds, os.path.join(ROOT, 'results') if args.profile else None, args.php_ini)
+                r = run(variant, src, entities, env, args.rounds, os.path.join(ROOT, 'results') if args.profile else None, args.php_ini, args.rebuild)
                 r.update(variant=variant, entities=entities)
                 results.append(r)
                 m, a = r['median'], r['artifacts']

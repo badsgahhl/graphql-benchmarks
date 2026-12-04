@@ -23,6 +23,20 @@ RUN set -eux; \
     docker-php-ext-enable apcu; \
     cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini"
 
+# Shop scenarios (BENCH_SCHEMA=shop): MariaDB through pdo_mysql, Memcached through ext-memcached.
+RUN set -eux; \
+    apt-get update; \
+    apt-get install -y --no-install-recommends libmemcached-dev zlib1g-dev libssl-dev pkg-config; \
+    rm -rf /var/lib/apt/lists/*; \
+    curl -fsSL https://pecl.php.net/get/memcached-3.3.0.tgz -o /tmp/memcached.tgz; \
+    docker-php-source extract; \
+    mkdir /usr/src/php/ext/memcached; \
+    tar -xzf /tmp/memcached.tgz -C /usr/src/php/ext/memcached --strip-components=1; \
+    docker-php-ext-configure memcached --disable-memcached-sasl; \
+    docker-php-ext-install -j"$(nproc)" pdo_mysql memcached; \
+    docker-php-source delete; \
+    rm -f /tmp/memcached.tgz
+
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 COPY docker/php.ini       /usr/local/etc/php/conf.d/zz-bench.ini
 COPY docker/fpm-pool.conf /usr/local/etc/php-fpm.d/zz-bench.conf

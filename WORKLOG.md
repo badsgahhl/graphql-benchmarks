@@ -344,3 +344,58 @@ per request unchanged (+/-2 KiB). Dumped container of that app: 328 K.
 - Open ideas, not done: index for the union member search (O(unions x types)), streaming the root
   types while generating, an attribute scan cache between builds (would remove the 29 M class
   loading and most of the parse time for unchanged files; needs an invalidation design).
+
+## Phase 3 - branch rebuilt, reviewed, measured like production (2026-12-04)
+
+### Branch rebuilt: one commit per outcome
+
+`perf/fpm-high-throughput` is 11 code commits + docs on `19d06d30` (`c01` .. `c11` in
+`results/ladder-steps.json`). Four independent reviews (request path, document cache, container
+compilation, upgrade risk) ran against it; their findings are fixed inside the commit they belong
+to, not on top. Every commit is green on its own (803 / 806 / 815 / 840 / 854 / 897 / 899 tests),
+the final tree: 899 tests, 3445 assertions, php-cs-fixer clean.
+
+Two defaults of the branch are breaking and have an option that restores the old behaviour:
+`definitions.generated_types_as_services` (commit 8) and
+`definitions.expose_types_config_parameter` (commit 10).
+
+### Ladders on the rebuilt branch -> results/ladder-*.md
+
+Compile, 1000 entities, prod: 12.49 s -> 2.72 s, peak heap 173.9 -> 90.3 MiB, RSS 231.7 -> 141.6 MiB,
+container 12.8 -> 1.7 MiB. The steps that matter: c06 (attribute parser) 13.3 -> 4.5 s, c07 (type
+generation) -> 2.9 s, c08 (no service per type) heap 167 -> 136 MiB and container 13.0 -> 8.3 MiB,
+c10 (no types parameter) heap 137 -> 97 MiB and container -> 1.7 MiB, c11 -> 90 MiB.
+c01-c05 scatter between 11.8 and 13.3 s without touching the compile path: timing noise.
+
+Request path, master -> branch (CPU p50 / peak heap):
+
+| schema | ping | entity / product | list | mutation |
+|---|--:|--:|--:|--:|
+| YAML, 300 filler types | -17 % / -37 % | -10 % / -30 % | -6 % / -26 % | -11 % / -38 % |
+| attribute, 1000 entities | -46 % / -32 % | -44 % / -31 % | -37 % / -31 % | -43 % / -40 % |
+
+Where it comes from on the attribute schema: c02 (compiled resolver maps) ping 6.44 -> 4.93 ms and
+heap 15.1 -> 12.0 MiB, c03 (lazy fields) 4.86 -> 3.44 ms and heap -> 10.4 MiB. Everything after
+c05 is within noise on the request path, as intended. Responses identical in every pair.
+
+### The bundle's own tests as a regression check (new: scripts/baseline-tests.sh)
+
+The 714 tests of `master`, unmodified, against the source of the branch
+(`results/baseline-tests.txt`): 709 pass, 5 fail. All 5 are `InheritanceTest`, which reads the
+container parameter `overblog_graphql_types.config` that commit 10 no longer sets by default. With
+`expose_types_config_parameter: true` in that test app all 714 pass
+(`results/baseline-tests-bc-option.txt`). No test of `master` notices the other breaking default
+(types are no longer services).
+
+`scripts/testcases-diff.py` boots the 37 test apps of the bundle with both sources: same generated
+type classes, SDL, introspection and resolver registrations everywhere, 34 boot and 3 fail with the
+same error on both sides (`results/testcases-diff.txt`).
+
+### Shop scenarios: MariaDB + Memcached behind the resolvers (new: scripts/shop.py)
+
+`BENCH_SCHEMA=shop`: the YAML schema plus 14 shop types (`app/config/graphql-shop`), resolvers in
+`app/src/Shop` on MariaDB 11.8 (PDO) and Memcached (ext-memcached 3.3.0), nested lists batched with
+`Deferred`. Seven scenarios (home, listing, product, search, account, cart-add, checkout), variables
+change per request, plus a weighted `wrk` mix. Seed: 60 categories, 5 000 products, 2 000 customers,
+30 000 reviews, 20 000 orders with 60 000 items; it loads in about 6 s.
+First smoke test: all seven operations answer identically on baseline, optimized and cached.

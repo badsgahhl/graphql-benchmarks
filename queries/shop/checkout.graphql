@@ -1,0 +1,6 @@
+mutation Checkout($input: PlaceOrderInput!) {
+  placeOrder(input: $input) {
+    status total
+    items { quantity unitPrice total product { id sku name } }
+  }
+}

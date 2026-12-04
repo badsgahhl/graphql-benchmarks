@@ -1,0 +1,1 @@
+{"query": "query Home {\n  shopCategories { id name slug productCount parent { id name } }\n  shopTopProducts(first: 8) { id name price currency rating ratingCount inStock category { id name } }\n  shopMe { id name cart { lineCount quantity lines { quantity product { id name price } } } }\n}\n", "variables": {}, "operationName": "Home"}

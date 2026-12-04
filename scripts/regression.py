@@ -6,7 +6,8 @@ compares, byte by byte:
 
   http   status and body of the benchmark queries, the introspection query and a set of requests
          that fail (syntax, validation, variables, unknown operation, transport). Every request is
-         sent twice, so the second one is answered from the document cache where it is enabled.
+         sent three times: where the document cache is enabled it stores a document the second
+         time it comes, so the third request is the one answered from the cache.
   cli    output of graphql:dump-schema (JSON and SDL) and graphql:debug, and the generated type
          classes of the compiled container.
 
@@ -64,6 +65,14 @@ def http_cases(schema):
     q('error: unknown fragment', '{ ...Nope }')
     q('error: subscription', 'subscription { ping }')
     q('error: empty query', '')
+    q('error: type definition in the document', '{ ping } type Extra { a: Int }')
+    q('error: schema extension in the document', '{ ping } extend schema { query: Extra }')
+    q('error: fragment cycle', '{ ...A } fragment A on %s { ...B } fragment B on %s { ...A }' % (('RootQuery',) * 2 if schema == 'attribute' else ('Query',) * 2))
+    q('same document, other operation', 'query A { ping } query B { b: ping }', operation='A')
+    q('document longer than the cache accepts', '{ ' + ' '.join(f'p{i}: ping' for i in range(2000)) + ' }')
+    q('variables: unused value sent', '{ ping }', variables={'x': 1})
+    q('directives', 'query Q($yes: Boolean!) { a: ping @include(if: $yes) b: ping @skip(if: $yes) }', variables={'yes': True})
+    q('directives, other variables', 'query Q($yes: Boolean!) { a: ping @include(if: $yes) b: ping @skip(if: $yes) }', variables={'yes': False})
     cases.append(('error: no query', 'POST', '/graphql/', b'{}', 'application/json'))
     cases.append(('error: invalid json', 'POST', '/graphql/', b'{"query": ', 'application/json'))
     cases.append(('get', 'GET', '/graphql/?query=%7B%20ping%20%7D', None, None))
@@ -126,7 +135,7 @@ def main():
     rows, failed = [], 0
 
     for name, method, path, body, content_type in http_cases(schema):
-        for attempt in (1, 2):
+        for attempt in (1, 2, 3):
             answers = {v: send(PORTS[v], method, path, body, content_type) for v in variants}
             same = all(answers[v] == answers[base] for v in variants)
             failed += not same

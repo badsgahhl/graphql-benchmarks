@@ -1,0 +1,1 @@
+{"query": "query Account {\n  shopMe {\n    id name email createdAt\n    orders(first: 5) {\n      id number status total createdAt\n      items { id quantity unitPrice total product { id sku name price } }\n    }\n  }\n}\n", "variables": {}, "operationName": "Account"}
