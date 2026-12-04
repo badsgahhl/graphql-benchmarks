@@ -399,3 +399,106 @@ same error on both sides (`results/testcases-diff.txt`).
 change per request, plus a weighted `wrk` mix. Seed: 60 categories, 5 000 products, 2 000 customers,
 30 000 reviews, 20 000 orders with 60 000 items; it loads in about 6 s.
 First smoke test: all seven operations answer identically on baseline, optimized and cached.
+
+### Runtime configurations (scripts/matrix.py) -> results/matrix-*.md
+
+Question: do OPcache, preloading and the JIT already absorb what the branch gains? No.
+CPU p50 per request, master -> branch -> branch + document cache:
+
+| configuration | YAML `ping` | YAML `product` | YAML `list` | attribute `ping` | attribute `attr-list` |
+|---|--:|--:|--:|--:|--:|
+| no OPcache | 36.2 -> 27.9 ms | | | 166 -> 84 ms | 162 -> 83 ms |
+| OPcache | 1.26 -> 1.05 -> 0.89 ms | 2.15 -> 1.95 -> 1.36 ms | 9.12 -> 8.67 -> 7.92 ms | 7.03 -> 4.21 -> 3.66 ms | 9.19 -> 6.17 -> 5.34 ms |
+| OPcache + preload + JIT | 1.40 -> 1.16 -> 0.98 ms | | 6.96 -> 6.62 -> 6.24 ms | 6.06 -> 3.77 -> 3.23 ms | 9.50 -> 6.41 -> 5.47 ms |
+
+- Relative gain is the same in all four OPcache configurations: YAML -2 .. -18 % CPU, attribute
+  schema -32 .. -40 %. Peak heap -26 .. -39 % (YAML) and -31 .. -41 % (attribute), identical across the
+  configurations: it is per-request data, not code.
+- Preload and JIT move both variants by about the same amount. The JIT helps `list` (resolver loop),
+  not the small documents.
+- Throughput (wrk on the same cores, indication only): YAML +3 .. +22 %, attribute +27 .. +53 %.
+
+### Compile variants -> results/compile*.md
+
+| | master | branch |
+|---|--:|--:|
+| 100 entities, prod | 0.61 s, 37.8 MiB | 0.37 s, 31.0 MiB |
+| 300 entities, prod | 2.02 s, 65.8 MiB | 0.90 s, 45.3 MiB |
+| 1000 entities, prod | 13.12 s, 173.9 MiB | 2.71 s, 90.3 MiB |
+| 1000 entities, prod, CLI OPcache with file cache | 11.65 s, 132.5 MiB | 2.21 s, 50.2 MiB |
+| the same + JIT | 11.50 s | 2.72 s |
+| 1000 entities, dev, after editing one attribute class | 12.92 s, 216.6 MiB, container 25.6 MiB | 1.87 s, 95.9 MiB, container 3.3 MiB |
+
+The compile time on master grows faster than the schema (x 6.5 from 300 to 1000 entities), on the
+branch about linearly (x 3). An opcode cache for the CLI takes 1.5 s off master and 0.5 s off the
+branch; the JIT gives nothing on this path.
+
+### Regression: HTTP and CLI (scripts/regression.py) -> results/regression-*.md
+
+122 of 122 checks identical for the YAML schema and for the attribute schema (master, branch,
+branch + document cache; every request three times).
+
+### A measurement error found and fixed: opcache.file_update_protection
+
+First cold start run: the warm requests of the branch after a start with an empty `var/cache`
+looked twice as slow as on master (5.8 ms vs 2.6 ms). Cause: OPcache does not store a file younger
+than 2 s (`opcache.file_update_protection`), every request compiles it again until then. The
+requests of the branch are fast enough to all fall into those 2 s, the ones of master were not.
+The same effect hit "requests 2-8" of whichever variant was asked first after `cache:warmup`.
+`coldstart.py` now waits 3 s before the first request and before the warm phase (`--settle`), all
+three cold start runs were repeated. Probe after the fix: master 14.2 ms right after the build,
+2.3 ms from second 2 on; branch 5.8 ms, then 2.0 ms.
+
+Checked for the other runs: in the matrix every GraphQL scenario starts more than 30 s after the
+build (the `noop` passes come first). In the ladders the first GraphQL scenario can start about 1 s
+after FPM is up, so up to the first second of its first round may fall into the window: under 10 %
+of its 900 samples, on both sides of the pair, and the reported value is the median. Not repeated.
+
+### Cold starts (scripts/coldstart.py, after the fix) -> results/coldstart-*.md
+
+First request, master -> branch (wall, peak heap), median of 3 fresh containers:
+
+| | attribute, 1000 entities | YAML, 300 types |
+|---|--:|--:|
+| empty `var/cache` | 9.6 s, 139 MiB -> 1.9 s, 58 MiB | 612 ms, 20.4 MiB -> 570 ms, 12.4 MiB |
+| warmed cache, FPM just started | 446 ms, 84 MiB -> 228 ms, 30 MiB | 110 ms, 12.0 MiB -> 90 ms, 3.0 MiB |
+| the same with `opcache.preload` | 159 ms, 32 MiB -> 151 ms, 29 MiB | not measured |
+
+- 139 MiB for the first request on master is above PHP's default `memory_limit` (128M).
+- Preloading takes over what the branch saves on a first request after a warmed start (loading and
+  compiling files); the gain per warm request stays (-40 %).
+- First requests of the other workers (requests 2-8) after a warmed start: 30 -> 14 ms (attribute).
+
+### Reset audit (reset-audit/)
+
+Last step: one kernel, many requests, `kernel.reset` in between, compared with a fresh kernel.
+- As shipped (master and branch): the second request fails, `Request\Executor::reset()` drops the
+  schema builders. In the bundle since v1.8.0.
+- With an experiment patch that keeps the declarations: the functional suite passes as a
+  long-running process, 5 audit tests still fail, the same on master and branch. Types outlive the
+  request: `public` visibility is frozen by the first request (security relevant), by-name lookups
+  are lost after a reset, a type shared by two schemas keeps the first schema's resolver map.
+- The branch adds no request-dependent state.
+- Not fixed in the performance branch: fixing only the first point turns an error into wrong
+  answers. Findings, options and outputs: `reset-audit/README.md`.
+
+Result files of earlier states of the branch moved to `results/archive/`.
+
+### Shop scenarios measured -> results/shop.md
+
+First full run stopped at the second configuration: `docker compose up --force-recreate` keeps the
+anonymous volume of a recreated container, so MariaDB came back with the orders of the first
+configuration and the seed check (60000 order items) never matched. Fixed with
+`--renew-anon-volumes`; results are now written after every configuration. The equivalence pass
+gives every variant its own empty cart for `cart-add` (the mutation answers with the cart).
+
+OPcache + preload + JIT, 8 workers, master -> branch -> branch + document cache:
+- CPU per request: -6 .. -10 %, with the document cache -20 .. -27 %. Wall -4 .. -9 %.
+- Peak heap: -29 .. -41 %.
+- Mix: 861 -> 927 -> 1038 req/s, p99 28.6 -> 26.8 -> 24.2 ms, no failed request.
+- OPcache only: CPU -8 .. -11 %, mix 728 -> 784 -> 840 req/s.
+- All 7 x 25 equivalence requests identical on the three variants, in both configurations.
+
+Backends are 25 .. 65 % of the wall time (search: 3.2 of 4.9 ms). The gain of the request path
+survives real I/O, smaller in relative terms than in the synthetic scenarios, as expected.
+

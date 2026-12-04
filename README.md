@@ -20,6 +20,7 @@ measure the branch `perf/fpm-high-throughput` of
 | Test apps of the bundle | `scripts/testcases-diff.py` | Same generated types, SDL, introspection and resolvers for every test app of the bundle? |
 | Test suite of the baseline | `scripts/baseline-tests.sh` | Do the unmodified tests of the baseline pass against the other source? |
 | Shop scenarios | `scripts/shop.py` | What is left of the difference when resolvers wait for MariaDB and Memcached? |
+| Reset audit | `reset-audit/run.sh` | Does one kernel that answers many requests answer like a fresh kernel? See [`reset-audit/`](reset-audit/) |
 
 Results are in [`results/`](results/), the summary is [below](#results). `WORKLOG.md` records what was
 measured, changed and rejected, in order.
@@ -93,6 +94,9 @@ python3 scripts/shop.py --out results/shop
 # the bundle's own tests and test apps as a regression check (needs PHP and a checkout with dev dependencies)
 scripts/baseline-tests.sh bundle/baseline bundle/optimized
 python3 scripts/testcases-diff.py --dev bundle/optimized --baseline bundle/baseline --candidate bundle/optimized
+
+# the bundle in a long-running runtime (needs PHP and a checkout with dev dependencies)
+reset-audit/run.sh bundle/optimized bundle/optimized
 ```
 
 ## Method
@@ -109,7 +113,9 @@ python3 scripts/testcases-diff.py --dev bundle/optimized --baseline bundle/basel
   peak heap, peak RSS (`VmHWM`), size of the dumped container. A fingerprint of the generated type
   classes is compared between the variants.
 - **Cold starts** (`coldstart.py`): fresh containers per run, nothing is requested before the
-  measured first request; the variants are measured one after the other.
+  measured first request; the variants are measured one after the other. The script waits 3 s before
+  the first request and before the warm phase: OPcache does not store a file younger than
+  `opcache.file_update_protection` (2 s) and compiles it for every request until then.
 - Nothing else should run on the machine. Timing noise between two runs of the same variant is
   5-10 % on a shared VM, heap numbers are stable.
 
@@ -149,24 +155,102 @@ the benchmark machine is not the subject. Everything shares the same cores: comp
 
 ## Results
 
-Measured on a 4 vCPU VM, PHP 8.4.x, Symfony 7.4, `baseline` = `19d06d30` (fork `master`),
-`optimized` = `perf/fpm-high-throughput`. Raw numbers are the `.json` files next to each table.
+Measured on a 4 vCPU VM, PHP 8.4, Symfony 7.4, graphql-php 15. `baseline` = `19d06d30` (fork `master`),
+`optimized` = `perf/fpm-high-throughput` (`d6630410`), `cached` = optimized with the document cache on
+APCu. Raw numbers are the `.json` files next to each table. `WORKLOG.md` has the history, including the
+measurement errors that were found and fixed on the way.
 
 | File | Content |
 |---|---|
 | `results/ladder-compile-1000.md` | Cold `cache:warmup`, 1000 entities, every commit of the branch |
 | `results/ladder-runtime-*.md` | Request path, every commit against its parent (YAML and attribute schema) |
-| `results/compile.md` | Cold `cache:warmup`, baseline vs optimized, 100 / 300 / 1000 entities, prod and dev |
-| `results/full-*.md`, `results/size-*.md` | Request path incl. load pass, baseline / optimized / cached |
+| `results/compile*.md` | Cold `cache:warmup` for 100 / 300 / 1000 entities in prod and dev, with an opcode cache for the CLI, with the JIT, and after editing one class in dev |
+| `results/matrix-*.md` | Request path under five runtime configurations: no OPcache, OPcache, + preload, + JIT, + both |
+| `results/coldstart-*.md` | First requests with an empty `var/cache`, and with a warmed cache on a freshly started FPM |
+| `results/shop.md` | Shop scenarios on MariaDB and Memcached |
+| `results/regression-*.md`, `results/baseline-tests*.txt`, `results/testcases-diff.txt` | Regression checks against `master` |
+| `reset-audit/` | Audit of the bundle in a long-running runtime, see its README |
+| `results/archive/` | Runs against earlier states of the branch, kept for the worklog |
 
-Cold `cache:warmup` of the attribute schema with 1000 entities (4002 attribute classes, 3002 types),
-`prod`, OPcache off, median of 5 rounds:
+### Container compilation
 
-| | wall | peak heap | peak RSS | dumped container |
+Cold `cache:warmup` of the attribute schema, `prod`, OPcache off, median of 5 rounds (wall time, peak heap):
+
+| entities | attribute classes | baseline | optimized |
+|--:|--:|--:|--:|
+| 100 | 402 | 0.61 s, 37.8 MiB | 0.37 s, 31.0 MiB |
+| 300 | 1202 | 2.02 s, 65.8 MiB | 0.90 s, 45.3 MiB |
+| 1000 | 4002 | 13.12 s, 173.9 MiB | 2.71 s, 90.3 MiB |
+
+With 1000 entities the dumped container shrinks from 12.8 MiB to 1.7 MiB and the peak RSS from 234 MiB to
+143 MiB. In `dev`, after editing one attribute class: 12.9 s and 217 MiB become 1.9 s and 96 MiB. The
+generated type classes are byte-identical for every commit of the branch.
+
+### Request path
+
+CPU time per request (p50) and peak heap, baseline to optimized, OPcache on:
+
+| schema | ping | entity / product | list | mutation |
 |---|--:|--:|--:|--:|
-| baseline | 12.47 s | 173.9 MiB | 231.9 MiB | 12.8 MiB |
-| optimized | 2.77 s | 90.2 MiB | 141.7 MiB | 1.7 MiB |
+| YAML, 300 filler types | -17 % / -37 % | -10 % / -30 % | -6 % / -26 % | -11 % / -38 % |
+| attribute, 1000 entities (3002 types) | -46 % / -32 % | -44 % / -31 % | -37 % / -31 % | -43 % / -40 % |
 
-The generated type classes are byte-identical (same fingerprint for every commit of the branch).
-The summary of the request path, of the OPcache / preload / JIT matrix and of the cold starts is
-added here when those runs are complete.
+### Runtime configurations
+
+CPU time per request (p50), baseline, optimized, cached:
+
+| configuration | YAML `product` | attribute `attr-entity` |
+|---|--:|--:|
+| no OPcache | 38.3, 30.4, 27.8 ms | 164.7, 84.5, 83.0 ms |
+| OPcache | 2.15, 1.95, 1.36 ms | 7.55, 4.70, 3.83 ms |
+| OPcache + preload | 2.08, 1.88, 1.30 ms | 7.12, 4.67, 3.69 ms |
+| OPcache + JIT | 2.12, 1.96, 1.40 ms | 7.72, 4.81, 3.96 ms |
+| OPcache + preload + JIT | 1.98, 1.83, 1.30 ms | 8.02, 5.18, 4.13 ms |
+
+OPcache removes most of the absolute cost for every variant. The relative gain of the branch is about the
+same in all four OPcache configurations, and so is the reduction of the peak heap (-26 to -39 % YAML,
+-31 to -41 % attribute): preloading and the JIT do not replace the changes.
+
+### Cold starts
+
+Attribute schema with 1000 entities, first request (wall time, peak heap), baseline and optimized:
+
+| | baseline | optimized |
+|---|--:|--:|
+| empty `var/cache` | 9.6 s, 139 MiB | 1.9 s, 58 MiB |
+| warmed cache, FPM just started | 446 ms, 84 MiB | 228 ms, 30 MiB |
+| warmed cache, FPM just started, `opcache.preload` | 159 ms, 32 MiB | 151 ms, 29 MiB |
+
+OPcache does not store a file younger than `opcache.file_update_protection` (2 s): the script waits before
+the first request and before the warm phase, otherwise the requests right after a build are compared with
+requests that come later.
+
+### Shop scenarios
+
+MariaDB and Memcached behind the resolvers, 8 FPM workers per variant, OPcache + preload + JIT.
+CPU time per request (p50) and the weighted traffic mix:
+
+| | baseline | optimized | cached |
+|---|--:|--:|--:|
+| `home` | 3.41 ms | 3.21 ms (-6 %) | 2.72 ms (-20 %) |
+| `listing` | 2.83 ms | 2.61 ms (-8 %) | 2.11 ms (-26 %) |
+| `product` | 2.92 ms | 2.70 ms (-8 %) | 2.13 ms (-27 %) |
+| `search` | 2.52 ms | 2.29 ms (-9 %) | 1.86 ms (-26 %) |
+| `account` | 2.92 ms | 2.71 ms (-7 %) | 2.35 ms (-20 %) |
+| `cart-add` | 2.19 ms | 1.97 ms (-10 %) | 1.60 ms (-27 %) |
+| `checkout` | 2.41 ms | 2.16 ms (-10 %) | 1.81 ms (-25 %) |
+| traffic mix, requests/s | 861 | 927 (+8 %) | 1038 (+21 %) |
+| traffic mix, latency p99 | 28.6 ms | 26.8 ms | 24.2 ms |
+
+Waiting for the backends is a quarter to two thirds of the wall time of these requests. Peak heap per
+request: -29 to -41 %. No failed request in the mix, responses identical between the variants.
+
+### Regression checks
+
+- The 714 tests of `master`, unmodified, against the source of the branch: 709 pass, 5 fail because they
+  read a container parameter that the branch no longer sets by default. With the option that restores it
+  all 714 pass.
+- The 37 test apps of the bundle booted with both sources: same generated classes, SDL, introspection
+  and resolver registrations.
+- HTTP and CLI: 122 of 122 comparisons identical for the YAML schema and for the attribute schema.
+- Every benchmark compares the response bodies of the variants: identical everywhere.
