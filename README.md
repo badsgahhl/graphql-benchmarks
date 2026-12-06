@@ -258,9 +258,9 @@ request: -29 to -40 %. No failed request in the mix, responses identical between
 
 ### Regression checks
 
-- The 714 tests of `master`, unmodified, against the source of the branch: 709 pass, 5 fail because they
+- The 714 tests of `master`, unmodified, against the source of the branch: 701 pass, 8 are skipped, 5 fail because they
   read a container parameter that the branch no longer sets by default. With the option that restores it
-  all 714 pass.
+  none fails (8 skipped).
 - The 37 test apps of the bundle booted with both sources: same generated classes, SDL, introspection
   and resolver registrations.
 - HTTP and CLI: 122 of 122 comparisons identical for the YAML schema and for the attribute schema.

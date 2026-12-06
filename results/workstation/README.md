@@ -15,7 +15,7 @@ Noise of the setup (`aa-*`, both sides on `master`): CPU per request -1 to +0 %,
 throughput -2 to +1 %, compile -1 %. Absolute times are not comparable with the cloud runs.
 
 `ladder-compile-1000-pre-rewrite.*` is a control: the compile ladder of the commits before the rewrite
-(up to `d6630410`).
+(c01 to c11 before the rewrite, c11 = `77c26d1d`).
 
 `compile-bc-options.*`: the branch with the options of commits 8 and 10 set to the behaviour of `master`
 (`old-c08`: `generated_types_as_services: true`, `old-c10`: `expose_types_config_parameter: true`,

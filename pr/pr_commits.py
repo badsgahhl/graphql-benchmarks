@@ -135,8 +135,8 @@ difference. The static caches only live during a parser run.""",
         observation="""After the parser fix, 27 % of the remaining profile was `CompileCacheWarmer::warmUp()`. `cache:warmup` on
 an empty cache runs the mandatory warmers twice in the same process (once when the kernel boots with the fresh
 container, once from the command), so every type was generated and written twice. Writing is the expensive part:
-on the overlay file system of a container, creating 3000 files took about 330 ms versus 6 ms on tmpfs (the sampling
-profiler books that kernel time on `PhpFile::__toString`). In `dev`, editing one class rewrote all files, which also
+on the overlay file system of a container, writing the files of 903 types took about 330 ms versus 6 ms on tmpfs
+(the sampling profiler books that kernel time on `PhpFile::__toString`). In `dev`, editing one class rewrote all files, which also
 invalidates all of them in OPcache.""",
         hypothesis="""Generating once per process halves the generation cost of a cold warmup. Comparing the content
 before writing makes a rebuild after a small change touch one file instead of thousands; the end state of the

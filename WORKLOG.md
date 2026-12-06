@@ -350,8 +350,8 @@ per request unchanged (+/-2 KiB). Dumped container of that app: 328 K.
 ### Branch rebuilt: one commit per outcome
 
 `perf/fpm-high-throughput` is 11 code commits + docs on `19d06d30` (`c01` .. `c11` in
-`results/ladder-steps.json`). Four independent reviews (request path, document cache, container
-compilation, upgrade risk) ran against it; their findings are fixed inside the commit they belong
+`results/ladder-steps.json`). Four independent reviews, each by a separate Claude agent (request path, document
+cache, container compilation, upgrade risk), ran against it; their findings are fixed inside the commit they belong
 to, not on top. Every commit is green on its own (803 / 806 / 815 / 840 / 854 / 897 / 899 tests),
 the final tree: 899 tests, 3445 assertions, php-cs-fixer clean.
 
@@ -577,7 +577,7 @@ cloud runs; for `compile-opcache-jit` the JIT settings (`opcache.jit=tracing`,
   apart.
 - Peak heap of the compile ladder differs from the cloud from c08 on (c08 145.2 instead of 135.7 MiB,
   c09 140.4 / 136.5, c10 101.1 / 96.7, c11 89.2 / 90.3); c00 to c07 are equal, and every value is the
-  same in all 5 rounds. The commits before the rewrite (up to `d6630410`) give exactly the same values
+  same in all 5 rounds. The commits before the rewrite (c11 = `77c26d1d`, range up to `d6630410`) give exactly the same values
   on the workstation (`ladder-compile-1000-pre-rewrite.md`), so the fixups are not the cause. The
   difference comes from the environment; the PHP patch version of the cloud image was not recorded.
 

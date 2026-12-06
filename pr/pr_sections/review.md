@@ -1,7 +1,8 @@
 ## Review and risk assessment
 
-After the first version of this branch, four independent reviews were run against it (request path,
-document cache, container compilation, upgrade risk). Each reviewer wrote scripts that run the same
+After the first version of this branch, four independent reviews were run against it, each by a separate
+Claude agent (request path, document cache, container compilation, upgrade risk). Each review wrote scripts
+that run the same
 scenario against `master` and against the branch. Everything they found is fixed in the commit it
 belongs to, the branch was rebuilt afterwards and the numbers above were measured again.
 

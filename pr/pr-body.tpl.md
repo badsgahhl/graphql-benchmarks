@@ -20,8 +20,8 @@ Performance work for two situations, measured before and after every step:
    (types, inputs, enums, providers): time and peak memory of `cache:warmup`.
 
 Each commit is one change with one outcome and can be reviewed (and reverted) on its own. The
-test suite is green on every commit. The findings of four independent reviews (see "Review and risk
-assessment") are worked into the commit they belong to.
+test suite is green on every commit. The findings of four independent reviews, each run by a separate Claude agent (see "Review and
+risk assessment"), are worked into the commit they belong to.
 
 ## Result, `master` → this branch
 
