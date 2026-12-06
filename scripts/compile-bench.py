@@ -7,6 +7,8 @@ with the variant's bundle source mounted, so the FPM stack is not touched.
   scripts/compile-bench.py --entities 100,300,1000 --envs prod,dev --rounds 5 --out results/compile
   scripts/compile-bench.py --entities 1000 --variants optimized --profile   # + excimer profile
   scripts/compile-bench.py --variants baseline,step3=/path/to/bundle/src    # any source directory
+  scripts/compile-bench.py --variants baseline,optimized,old=bundle/optimized/src \
+      --variant-env old=BENCH_TYPES_AS_SERVICES=1,BENCH_EXPOSE_TYPES_CONFIG=1   # options of commits 8 and 10
 
 The first variant is the reference of the deltas. "baseline" and "optimized" default to
 bundle/<name>/src (BASELINE_SRC / OPTIMIZED_SRC from the environment or .env override that).
@@ -44,7 +46,7 @@ def source_of(variant):
     return name, src
 
 
-def run(variant, src, entities, env, rounds, profile_dir, php_ini='', rebuild=False):
+def run(variant, src, entities, env, rounds, profile_dir, php_ini='', rebuild=False, extra_env=()):
     profile = ''
     mounts = ['-v', f'{src}:/srv/bundle/src:ro', '-v', f'{ROOT}/app/bin:/srv/app/bin:ro', '-v', f'{ROOT}/app/config:/srv/app/config:ro']
     if profile_dir:
@@ -57,7 +59,8 @@ def run(variant, src, entities, env, rounds, profile_dir, php_ini='', rebuild=Fa
         'composer dump-autoload --no-dev --classmap-authoritative --quiet && '
         f'php bin/compile-bench.php {env} {rounds} {profile}'
     )
-    cmd = ['docker', 'run', '--rm', '--network', 'host', '-e', 'BENCH_SCHEMA=attribute', '-e', f'BENCH_COMPILE_INI={php_ini}', '-e', f'BENCH_COMPILE_REBUILD={int(rebuild)}', *mounts,
+    cmd = ['docker', 'run', '--rm', '--network', 'host', '-e', 'BENCH_SCHEMA=attribute', '-e', f'BENCH_COMPILE_INI={php_ini}', '-e', f'BENCH_COMPILE_REBUILD={int(rebuild)}',
+           *[x for kv in extra_env for x in ('-e', kv)], *mounts,
            '--entrypoint', 'sh', 'gqlbundle-bench', '-c', script]
     proc = subprocess.run(cmd, capture_output=True, text=True)
     if proc.returncode != 0:
@@ -79,8 +82,14 @@ def main():
     ap.add_argument('--rounds', type=int, default=5)
     ap.add_argument('--profile', action='store_true', help='record an excimer profile of one extra round')
     ap.add_argument('--rebuild', action='store_true', help='measure cache:warmup after editing one attribute class, on an existing cache (use with --envs dev)')
+    ap.add_argument('--variant-env', action='append', default=[],
+                    help='NAME=KEY=VALUE[,KEY=VALUE]: environment of one variant, e.g. the switches of config/packages/graphql_bc_options.php')
     ap.add_argument('--out', help='path prefix for .md and .json')
     args = ap.parse_args()
+    extra = {}
+    for spec in args.variant_env:
+        name, pairs = spec.split('=', 1)
+        extra[name] = pairs.split(',')
 
     variants = [source_of(v) for v in args.variants.split(',')]
     reference = variants[0][0]
@@ -88,7 +97,8 @@ def main():
     for entities in [int(x) for x in args.entities.split(',')]:
         for env in args.envs.split(','):
             for variant, src in variants:
-                r = run(variant, src, entities, env, args.rounds, os.path.join(ROOT, 'results') if args.profile else None, args.php_ini, args.rebuild)
+                r = run(variant, src, entities, env, args.rounds, os.path.join(ROOT, 'results') if args.profile else None, args.php_ini, args.rebuild,
+                        extra.get(variant, ()))
                 r.update(variant=variant, entities=entities)
                 results.append(r)
                 m, a = r['median'], r['artifacts']

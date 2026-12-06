@@ -16,3 +16,9 @@ throughput -2 to +1 %, compile -1 %. Absolute times are not comparable with the 
 
 `ladder-compile-1000-pre-rewrite.*` is a control: the compile ladder of the commits before the rewrite
 (up to `d6630410`).
+
+`compile-bc-options.*`: the branch with the options of commits 8 and 10 set to the behaviour of `master`
+(`old-c08`: `generated_types_as_services: true`, `old-c10`: `expose_types_config_parameter: true`,
+`old-both`: both), switched by `app/config/packages/graphql_bc_options.php`. Measured later the same day
+with the Windows power plan "Balanced": compare the variants of this file with each other, not with the
+other files.

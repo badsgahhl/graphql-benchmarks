@@ -580,3 +580,22 @@ cloud runs; for `compile-opcache-jit` the JIT settings (`opcache.jit=tracing`,
   same in all 5 rounds. The commits before the rewrite (up to `d6630410`) give exactly the same values
   on the workstation (`ladder-compile-1000-pre-rewrite.md`), so the fixups are not the cause. The
   difference comes from the environment; the PHP patch version of the cloud image was not recorded.
+
+### Compile with the options of commits 8 and 10 set to the old behaviour
+
+Question for the decision on the defaults: what is left of the compile gain if both options keep the
+behaviour of `master` (`generated_types_as_services: true`, `expose_types_config_parameter: true`)?
+`scripts/compile-bench.py` got `--variant-env NAME=KEY=VALUE[,...]` for the environment of one variant, and
+`app/config/packages/graphql_bc_options.php` switches the two options by `BENCH_TYPES_AS_SERVICES` and
+`BENCH_EXPOSE_TYPES_CONFIG`. 1000 entities, 5 rounds, `master` and the branch default in the same run
+(`results/workstation/compile-bc-options.md`, power plan "Balanced"):
+
+- `prod`, both options on the old behaviour: wall time -80 % against `master` (branch default -85 %),
+  peak heap -4 % (default -49 %), dumped container 13.0 MiB (`master` 12.8 MiB, default 1.7 MiB).
+  `dev`: -76 % wall, -4 % heap.
+- Only `generated_types_as_services: true`: -82 % wall, -37 % heap, container 6.4 MiB.
+  Only `expose_types_config_parameter: true`: -83 % wall, -25 % heap, container 8.3 MiB.
+- The generated types are identical in all variants.
+
+So with the old behaviour as default the compile time still drops by about 80 % (commits 6 and 7); the
+lower memory and the small container come only with the two options.
