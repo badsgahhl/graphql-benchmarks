@@ -8,28 +8,28 @@ timestamp validation, preloading, tracing JIT.
 
 | scenario | CPU `master` | this branch | + document cache | waiting for MariaDB + Memcached | round trips | peak heap `master` → branch |
 |---|--:|--:|--:|--:|--:|--:|
-| `home` | 3.41 ms | 3.21 ms (-6 %) | 2.72 ms (-20 %) | 1.01 ms | 4 | 2003 → 1396 KiB (-30 %) |
-| `listing` | 2.83 ms | 2.61 ms (-8 %) | 2.11 ms (-26 %) | 1.15 ms | 4 | 1904 → 1297 KiB (-32 %) |
-| `product` | 2.92 ms | 2.70 ms (-8 %) | 2.13 ms (-27 %) | 1.81 ms | 5 | 1946 → 1339 KiB (-31 %) |
-| `search` | 2.52 ms | 2.29 ms (-9 %) | 1.86 ms (-26 %) | 3.15 ms | 4 | 1857 → 1248 KiB (-33 %) |
-| `account` | 2.92 ms | 2.71 ms (-7 %) | 2.35 ms (-20 %) | 1.32 ms | 5 | 2157 → 1537 KiB (-29 %) |
-| `cart-add` | 2.19 ms | 1.97 ms (-10 %) | 1.60 ms (-27 %) | 0.90 ms | 6 | 1499 → 884 KiB (-41 %) |
-| `checkout` | 2.41 ms | 2.16 ms (-10 %) | 1.81 ms (-25 %) | 1.13 ms | 8 | 1505 → 896 KiB (-40 %) |
+| `home` | 2.40 ms | 2.21 ms (-8 %) | 1.87 ms (-22 %) | 0.73 ms | 4 | 2003 → 1396 KiB (-30 %) |
+| `listing` | 2.01 ms | 1.84 ms (-9 %) | 1.53 ms (-24 %) | 0.84 ms | 4 | 1904 → 1297 KiB (-32 %) |
+| `product` | 2.06 ms | 1.90 ms (-8 %) | 1.50 ms (-27 %) | 1.35 ms | 5 | 1946 → 1339 KiB (-31 %) |
+| `search` | 1.71 ms | 1.54 ms (-10 %) | 1.28 ms (-25 %) | 2.41 ms | 4 | 1857 → 1248 KiB (-33 %) |
+| `account` | 2.09 ms | 1.93 ms (-8 %) | 1.68 ms (-20 %) | 1.02 ms | 5 | 2157 → 1537 KiB (-29 %) |
+| `cart-add` | 1.50 ms | 1.37 ms (-9 %) | 1.11 ms (-26 %) | 0.67 ms | 6 | 1513 → 911 KiB (-40 %) |
+| `checkout` | 1.71 ms | 1.57 ms (-8 %) | 1.34 ms (-21 %) | 0.96 ms | 8 | 1505 → 896 KiB (-40 %) |
 
 Responses of the variants: identical in every scenario.
 
 | traffic mix | requests/s | latency p50 | latency p99 | failed |
 |---|--:|--:|--:|--:|
-| `master` | 861 | 18.2 ms | 28.6 ms | 0 of 51914 |
-| this branch | 927 (+8 %) | 16.9 ms (-7 %) | 26.8 ms (-6 %) | 0 of 55508 |
-| + document cache | 1038 (+21 %) | 15.1 ms (-17 %) | 24.2 ms (-15 %) | 0 of 61291 |
+| `master` | 2251 | 7.0 ms | 9.6 ms | 0 of 135107 |
+| this branch | 2469 (+10 %) | 6.3 ms (-9 %) | 8.7 ms (-9 %) | 0 of 147732 |
+| + document cache | 2695 (+20 %) | 5.8 ms (-17 %) | 8.3 ms (-14 %) | 0 of 162652 |
 
-Mix: 30 % listing, 25 % product, 15 % home, 10 % search, 10 % account, 5 % cart-add, 5 % checkout; `wrk -t2 -c16`, 20 s x 3 rounds, one variant at a time, load generator and databases on the same 4 cores.
+Mix: 30 % listing, 25 % product, 15 % home, 10 % search, 10 % account, 5 % cart-add, 5 % checkout; `wrk -t2 -c16`, 20 s x 3 rounds, one variant at a time, load generator and databases on the same machine.
 
 What this shows: waiting for the backends is a quarter to two thirds of the wall time of these requests,
-the rest is PHP, and there the gain stays visible. CPU per request -6 to -10 %, wall time -4 to -9 %, peak
-heap -29 to -41 %; with the document cache CPU -20 to -27 %. The mix runs 8 % faster, 21 % with the document
-cache. With OPcache alone the picture is the same (CPU -8 to -11 %, mix +8 % / +15 %). The variables change
+the rest is PHP, and there the gain stays visible. CPU per request -8 to -10 %, wall time -5 to -8 %, peak
+heap -29 to -40 %; with the document cache CPU -20 to -27 %. The mix runs 10 % faster, 20 % with the document
+cache. With OPcache alone the picture is the same (CPU -7 to -10 %, mix +10 % / +23 %). The variables change
 with every request: the document cache is keyed by the document, not by the request.
 
-All configurations: [`results/shop.md`](https://github.com/badsgahhl/graphql-benchmarks/blob/main/results/shop.md)
+All configurations: [`results/workstation/shop.md`](https://github.com/badsgahhl/graphql-benchmarks/blob/main/results/workstation/shop.md)

@@ -1,6 +1,6 @@
 {
   "docs_sha": "408ecb76",
-  "c02": "Compile wall time of the first five commits scatters between 11.8 and 13.3 s although none of them touches the compile hot path: that is the timing noise of the VM. Heap and container size are deterministic.",
-  "c09": "This commit alone does not lower the heap peak (135.7 → 136.5 MiB): at this point the peak is the parameter bag that the next commit removes. Peak RSS already drops here (203 → 187 MiB).",
-  "c10": "Wall time of the last five commits is within noise of each other (2.7 – 3.1 s)."
+  "c02": "Compile wall time of the first five commits stays within 1 % of `master` (7.68 – 7.73 s against 7.76 s): none of them touches the compile hot path. Heap and container size are deterministic.",
+  "c09": "On its own this commit lowers the heap peak only a little (145.2 → 140.4 MiB): at this point the peak is set by the parameter bag that the next commit removes. Peak RSS drops more (205 → 190 MiB).",
+  "c10": "Wall time keeps falling over the last commits of the compile path: 1.63 s after commit 7, 1.47 s after 8, 1.46 s after 9, 1.27 s after 10, 1.16 s after 11."
 }

@@ -114,7 +114,7 @@ tokens. The cache starts empty after every deployment.""",
         bc='no',
         show=('compile',),
         observation="""Compile time grew faster than the schema: 10× the attribute classes took about 20× as long
-(100 entities 0.6 s, 1000 entities 11.6 s on `master`). An excimer profile of the 1000 entity build attributed
+(100 entities 0.41 s, 1000 entities 7.86 s on `master`). An excimer profile of the 1000 entity build attributed
 65 % of the time to `ConfigParserPass`, 55 % to `MetadataParser::getGraphQLFieldsFromProviders()` alone: it runs
 for every `#[Type]`, walks every provider and every method of it, and instantiates the attributes each time
 (types × providers × methods). `ClassesTypesMap::resolveType()` and `searchClassesMapBy()` scan the whole class map

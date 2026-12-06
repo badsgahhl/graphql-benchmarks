@@ -9,7 +9,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 # PR_RESULTS=results/other-machine renders the description from the runs of another directory
 R = os.environ.get('PR_RESULTS') or os.path.join(os.path.dirname(HERE), 'results')
 OUT = os.path.join(HERE, 'pr_sections')
-REPO = 'https://github.com/badsgahhl/graphql-benchmarks/blob/main/results'
+# links and link texts follow the directory the runs are read from (results/ or results/<machine>/)
+RES = os.path.relpath(os.path.abspath(R), os.path.dirname(HERE)).replace(os.sep, '/')
+REPO = f'https://github.com/badsgahhl/graphql-benchmarks/blob/main/{RES}'
 
 CONFIG_LABEL = {
     'no-opcache': 'no OPcache',
@@ -59,7 +61,7 @@ def matrix():
         name = file[:-5]
         parts += [f'<details>\n<summary><b>{title}</b>: CPU per request (p50) in every configuration</summary>\n',
                   matrix_table(data, scenarios, 'cpu_ms_p50', '{:.2f}', 'ms'), '',
-                  f'All scenarios, peak heap and throughput: [`results/{name}.md`]({REPO}/{name}.md)', '', '</details>', '']
+                  f'All scenarios, peak heap and throughput: [`{RES}/{name}.md`]({REPO}/{name}.md)', '', '</details>', '']
     note = os.path.join(OUT, 'matrix-note.md')
     if os.path.exists(note):
         parts += [open(note).read().rstrip('\n'), '']
@@ -104,7 +106,7 @@ def coldstart():
     note = os.path.join(OUT, 'coldstart-note.md')
     if os.path.exists(note):
         parts += [open(note).read().rstrip('\n'), '']
-    parts += [f'YAML schema and the document cache variant: [`results/coldstart-yaml-300.md`]({REPO}/coldstart-yaml-300.md), '
+    parts += [f'YAML schema and the document cache variant: [`{RES}/coldstart-yaml-300.md`]({REPO}/coldstart-yaml-300.md), '
               f'[`coldstart-attribute-1000.md`]({REPO}/coldstart-attribute-1000.md).', '']
     return '\n'.join(parts) if found else None
 
@@ -146,11 +148,11 @@ def shop():
             rows.append(f"| {label.get(v, v)} | {x['rps']:.0f}{d('rps')} | {x['p50_ms']:.1f} ms{d('p50_ms')} | {x['p99_ms']:.1f} ms{d('p99_ms')} | {x['errors']} of {x['responses']} |")
         parts += ['\n'.join(rows), '',
                   f"Mix: 30 % listing, 25 % product, 15 % home, 10 % search, 10 % account, 5 % cart-add, 5 % checkout; `wrk -t{args['threads']} -c{args['conns']}`, "
-                  f"{args['duration']} s x {args['rounds']} rounds, one variant at a time, load generator and databases on the same 4 cores.", '']
+                  f"{args['duration']} s x {args['rounds']} rounds, one variant at a time, load generator and databases on the same machine.", '']
     note = os.path.join(OUT, 'shop-note.md')
     if os.path.exists(note):
         parts += [open(note).read().rstrip('\n'), '']
-    parts += [f'All configurations: [`results/shop.md`]({REPO}/shop.md)', '']
+    parts += [f'All configurations: [`{RES}/shop.md`]({REPO}/shop.md)', '']
     return '\n'.join(parts)
 
 
@@ -170,7 +172,7 @@ def regression():
         ok, total = map(int, re.search(r'(\d+) of (\d+) checks identical', report).groups())
         text = text.replace(f'@@{key}_CASES@@', f'{http} requests, each three times, and {cli} CLI outputs; {what}; `master`, this branch, this branch with the document cache')
         text = text.replace(f'@@{key}_RESULT@@', (f'All {total} comparisons identical' if ok == total else f'**{total - ok} of {total} comparisons differ**')
-                            + f' ([`results/{file}`]({REPO}/{file})).')
+                            + f' ([`{RES}/{file}`]({REPO}/{file})).')
     return text
 
 

@@ -34,16 +34,22 @@ and for `graphql:dump-schema` / `graphql:debug`; the generated type classes are 
 ## How it was measured
 
 Benchmark application and all scripts: **https://github.com/badsgahhl/graphql-benchmarks**
-(Symfony 7.4, nginx → PHP-FPM 8.4 over a unix socket, `pm = static`, 4 workers, 4 vCPU VM).
+(Symfony 7.4, nginx → PHP-FPM 8.4 over a unix socket, `pm = static`, 4 workers per variant).
+All numbers in this description are from a workstation: Intel i7-13700K (8 performance + 8 efficiency
+cores), WSL2 with 24 vCPU, Docker Engine, no other load. Result files:
+[`results/workstation/`](https://github.com/badsgahhl/graphql-benchmarks/tree/main/results/workstation).
+The same runs on a 4 vCPU cloud VM, where the work was done first, are in `results/`: the relative
+changes agree, except a smaller CPU gain of the attribute schema on the workstation (-28 to -37 % instead
+of -37 to -46 %). Profiles and memory timelines quoted under "Observation" are from that first round.
 
 - **Request path**: sequential keep-alive requests, both variants interleaved in chunks of 20;
-  CPU time (`getrusage`) and peak heap are measured in-process. A/A noise is about ±2 %.
+  CPU time (`getrusage`) and peak heap are measured in-process. A/A noise is about ±1 %.
   Two schemas: *YAML* (catalog + 300 filler types, 85 root fields) and *attribute*
   (1000 entities = 4002 attribute classes = 3002 types, 2001 root query fields).
   Unless stated otherwise: OPcache on, `validate_timestamps=0`, no preloading, no JIT.
 - **Compile**: cold `cache:warmup` of the attribute schema in a fresh PHP process per round
-  (5 rounds, median), empty cache directory, OPcache off. Timing noise between runs is 5–10 % on
-  this shared VM (visible in the steps that do not touch the compile path); heap numbers are stable.
+  (5 rounds, median), empty cache directory, OPcache off. A/A noise of the wall time is about 1 %
+  (and visible in the steps that do not touch the compile path); heap numbers are deterministic.
 - **Per commit**: `scripts/ladder.py` runs every commit against its parent, so "baseline" in the
   sections below is always the parent commit, not `master`.
 
@@ -67,7 +73,7 @@ Benchmark application and all scripts: **https://github.com/badsgahhl/graphql-be
   commit. Benchmarks: PHP 8.4 / Symfony 7.4 with the dependencies locked by the benchmark application.
   The code sticks to what the bundle already requires (PHP ≥ 8.1, Symfony 5.4 – 8), but the other
   combinations and the lowest dependencies were not run: CI of the repository has to say.
-- Load generator, MariaDB and Memcached run on the same 4 cores as PHP-FPM: throughput and latency are
+- Load generator, MariaDB and Memcached run on the same machine as PHP-FPM: throughput and latency are
   indications. CPU time and peak heap per request are measured in-process and are the numbers to compare.
 - Long-running runtimes were not benchmarked. The bundle does not answer a second request there today,
   on `master` and on this branch alike (see the reset audit).
