@@ -19,6 +19,9 @@ wc -m pr-body.md        # GitHub accepts 65536 characters
 gh pr edit 1 --repo badsgahhl/GraphQLBundle --body-file pr-body.md
 ```
 
+`PR_RESULTS=results/other-machine` in front of both scripts renders the description from the runs of
+another directory (same file names as in `results/`).
+
 After a rewrite of the branch (same subjects, same trees):
 
 ```sh

@@ -9,7 +9,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from pr_commits import COMMITS  # noqa: E402
 
-R = os.path.join(os.path.dirname(HERE), 'results')
+# PR_RESULTS=results/other-machine renders the description from the runs of another directory
+R = os.environ.get('PR_RESULTS') or os.path.join(os.path.dirname(HERE), 'results')
 MIB = 1048576
 
 
