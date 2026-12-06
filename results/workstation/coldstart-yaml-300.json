@@ -1,0 +1,334 @@
+{
+ "args": {
+  "variants": "baseline,optimized,cached",
+  "modes": "cold-container,cold-requests",
+  "schema": "yaml",
+  "entities": 1000,
+  "filler_types": 300,
+  "scenario": "",
+  "preload": false,
+  "jit": false,
+  "runs": 3,
+  "warm": 200,
+  "settle": 3.0,
+  "out": "results/workstation/coldstart-yaml-300"
+ },
+ "summary": {
+  "cold-container": {
+   "baseline": {
+    "first_wall_ms": 377.25,
+    "first_client_ms": 379.3994389998261,
+    "first_cpu_ms": 376.948,
+    "first_mem_kib": 20919.2109375,
+    "next_max_wall_ms": 13.69,
+    "next_max_mem_kib": 11886.5859375,
+    "warm_wall_ms": 1.565,
+    "warm_mem_kib": 1782.8515625
+   },
+   "optimized": {
+    "first_wall_ms": 324.046,
+    "first_client_ms": 325.04122699992877,
+    "first_cpu_ms": 323.985,
+    "first_mem_kib": 12651.015625,
+    "next_max_wall_ms": 5.535,
+    "next_max_mem_kib": 2789.5,
+    "warm_wall_ms": 1.414,
+    "warm_mem_kib": 1252.46875
+   },
+   "cached": {
+    "first_wall_ms": 327.267,
+    "first_client_ms": 328.44242500050314,
+    "first_cpu_ms": 327.224,
+    "first_mem_kib": 12674.609375,
+    "next_max_wall_ms": 5.976,
+    "next_max_mem_kib": 2837.3046875,
+    "warm_wall_ms": 0.9744999999999999,
+    "warm_mem_kib": 1190.921875
+   }
+  },
+  "cold-requests": {
+   "baseline": {
+    "first_wall_ms": 76.714,
+    "first_client_ms": 77.79993700023624,
+    "first_cpu_ms": 76.701,
+    "first_mem_kib": 12276.1796875,
+    "next_max_wall_ms": 2.746,
+    "next_max_mem_kib": 1782.9609375,
+    "warm_wall_ms": 1.546,
+    "warm_mem_kib": 1782.9453125
+   },
+   "optimized": {
+    "first_wall_ms": 62.954,
+    "first_client_ms": 64.02730100035114,
+    "first_cpu_ms": 62.92,
+    "first_mem_kib": 3025.6171875,
+    "next_max_wall_ms": 2.43,
+    "next_max_mem_kib": 1252.578125,
+    "warm_wall_ms": 1.4175,
+    "warm_mem_kib": 1252.5625
+   },
+   "cached": {
+    "first_wall_ms": 62.827,
+    "first_client_ms": 63.85162599963223,
+    "first_cpu_ms": 62.823,
+    "first_mem_kib": 3027.8125,
+    "next_max_wall_ms": 2.539,
+    "next_max_mem_kib": 1302.5390625,
+    "warm_wall_ms": 0.978,
+    "warm_mem_kib": 1191.0703125
+   }
+  }
+ },
+ "samples": {
+  "cold-container": {
+   "baseline": [
+    {
+     "first": {
+      "client_ms": 379.3994389998261,
+      "wall_ms": 377.25,
+      "cpu_ms": 376.948,
+      "mem_kib": 20919.2109375
+     },
+     "next_max_wall_ms": 13.69,
+     "next_max_mem_kib": 11886.5859375,
+     "warm_wall_ms": 1.555,
+     "warm_cpu_ms": 1.553,
+     "warm_mem_kib": 1782.8515625
+    },
+    {
+     "first": {
+      "client_ms": 374.6277079999345,
+      "wall_ms": 373.454,
+      "cpu_ms": 373.38,
+      "mem_kib": 20919.2109375
+     },
+     "next_max_wall_ms": 13.573,
+     "next_max_mem_kib": 11886.5859375,
+     "warm_wall_ms": 1.565,
+     "warm_cpu_ms": 1.5625,
+     "warm_mem_kib": 1782.8515625
+    },
+    {
+     "first": {
+      "client_ms": 380.90189099966665,
+      "wall_ms": 379.653,
+      "cpu_ms": 378.5,
+      "mem_kib": 20919.2109375
+     },
+     "next_max_wall_ms": 13.812,
+     "next_max_mem_kib": 11886.5859375,
+     "warm_wall_ms": 1.5699999999999998,
+     "warm_cpu_ms": 1.5675,
+     "warm_mem_kib": 1782.8515625
+    }
+   ],
+   "optimized": [
+    {
+     "first": {
+      "client_ms": 325.04122699992877,
+      "wall_ms": 324.046,
+      "cpu_ms": 323.985,
+      "mem_kib": 12651.015625
+     },
+     "next_max_wall_ms": 5.535,
+     "next_max_mem_kib": 2789.5,
+     "warm_wall_ms": 1.424,
+     "warm_cpu_ms": 1.422,
+     "warm_mem_kib": 1252.46875
+    },
+    {
+     "first": {
+      "client_ms": 328.6362190001455,
+      "wall_ms": 327.537,
+      "cpu_ms": 327.486,
+      "mem_kib": 12651.015625
+     },
+     "next_max_wall_ms": 5.766,
+     "next_max_mem_kib": 2789.5,
+     "warm_wall_ms": 1.414,
+     "warm_cpu_ms": 1.412,
+     "warm_mem_kib": 1252.46875
+    },
+    {
+     "first": {
+      "client_ms": 323.0985760001204,
+      "wall_ms": 322.055,
+      "cpu_ms": 322.007,
+      "mem_kib": 12651.015625
+     },
+     "next_max_wall_ms": 5.457,
+     "next_max_mem_kib": 2789.5,
+     "warm_wall_ms": 1.403,
+     "warm_cpu_ms": 1.4,
+     "warm_mem_kib": 1252.46875
+    }
+   ],
+   "cached": [
+    {
+     "first": {
+      "client_ms": 325.78135799940355,
+      "wall_ms": 324.718,
+      "cpu_ms": 324.607,
+      "mem_kib": 12674.609375
+     },
+     "next_max_wall_ms": 5.716,
+     "next_max_mem_kib": 2837.3046875,
+     "warm_wall_ms": 0.9744999999999999,
+     "warm_cpu_ms": 0.974,
+     "warm_mem_kib": 1190.921875
+    },
+    {
+     "first": {
+      "client_ms": 336.5689490001387,
+      "wall_ms": 335.096,
+      "cpu_ms": 335.021,
+      "mem_kib": 12674.609375
+     },
+     "next_max_wall_ms": 6.147,
+     "next_max_mem_kib": 2837.3046875,
+     "warm_wall_ms": 0.977,
+     "warm_cpu_ms": 0.975,
+     "warm_mem_kib": 1190.921875
+    },
+    {
+     "first": {
+      "client_ms": 328.44242500050314,
+      "wall_ms": 327.267,
+      "cpu_ms": 327.224,
+      "mem_kib": 12674.609375
+     },
+     "next_max_wall_ms": 5.976,
+     "next_max_mem_kib": 2837.3046875,
+     "warm_wall_ms": 0.9715,
+     "warm_cpu_ms": 0.9695,
+     "warm_mem_kib": 1190.921875
+    }
+   ]
+  },
+  "cold-requests": {
+   "baseline": [
+    {
+     "first": {
+      "client_ms": 85.13242400022136,
+      "wall_ms": 83.08,
+      "cpu_ms": 83.072,
+      "mem_kib": 12276.1796875
+     },
+     "next_max_wall_ms": 3.126,
+     "next_max_mem_kib": 1782.9609375,
+     "warm_wall_ms": 1.56,
+     "warm_cpu_ms": 1.5575,
+     "warm_mem_kib": 1782.9453125
+    },
+    {
+     "first": {
+      "client_ms": 77.79993700023624,
+      "wall_ms": 76.714,
+      "cpu_ms": 76.701,
+      "mem_kib": 12276.1796875
+     },
+     "next_max_wall_ms": 2.746,
+     "next_max_mem_kib": 1782.9609375,
+     "warm_wall_ms": 1.529,
+     "warm_cpu_ms": 1.527,
+     "warm_mem_kib": 1782.9453125
+    },
+    {
+     "first": {
+      "client_ms": 77.53986499938037,
+      "wall_ms": 76.236,
+      "cpu_ms": 76.23,
+      "mem_kib": 12276.1796875
+     },
+     "next_max_wall_ms": 2.725,
+     "next_max_mem_kib": 1782.9609375,
+     "warm_wall_ms": 1.546,
+     "warm_cpu_ms": 1.544,
+     "warm_mem_kib": 1782.9453125
+    }
+   ],
+   "optimized": [
+    {
+     "first": {
+      "client_ms": 65.81667099999322,
+      "wall_ms": 64.645,
+      "cpu_ms": 64.64,
+      "mem_kib": 3025.6171875
+     },
+     "next_max_wall_ms": 2.625,
+     "next_max_mem_kib": 1252.578125,
+     "warm_wall_ms": 1.4175,
+     "warm_cpu_ms": 1.416,
+     "warm_mem_kib": 1252.5625
+    },
+    {
+     "first": {
+      "client_ms": 64.02730100035114,
+      "wall_ms": 62.954,
+      "cpu_ms": 62.92,
+      "mem_kib": 3025.6171875
+     },
+     "next_max_wall_ms": 2.378,
+     "next_max_mem_kib": 1252.578125,
+     "warm_wall_ms": 1.4049999999999998,
+     "warm_cpu_ms": 1.4024999999999999,
+     "warm_mem_kib": 1252.5625
+    },
+    {
+     "first": {
+      "client_ms": 62.324207000528986,
+      "wall_ms": 61.364,
+      "cpu_ms": 61.359,
+      "mem_kib": 3025.6171875
+     },
+     "next_max_wall_ms": 2.43,
+     "next_max_mem_kib": 1252.578125,
+     "warm_wall_ms": 1.4195,
+     "warm_cpu_ms": 1.4175,
+     "warm_mem_kib": 1252.5625
+    }
+   ],
+   "cached": [
+    {
+     "first": {
+      "client_ms": 65.15341300018918,
+      "wall_ms": 64.059,
+      "cpu_ms": 64.041,
+      "mem_kib": 3027.8125
+     },
+     "next_max_wall_ms": 2.619,
+     "next_max_mem_kib": 1302.5390625,
+     "warm_wall_ms": 0.9995,
+     "warm_cpu_ms": 0.998,
+     "warm_mem_kib": 1191.0703125
+    },
+    {
+     "first": {
+      "client_ms": 63.38279400006286,
+      "wall_ms": 62.033,
+      "cpu_ms": 62.026,
+      "mem_kib": 3027.8125
+     },
+     "next_max_wall_ms": 2.539,
+     "next_max_mem_kib": 1302.5390625,
+     "warm_wall_ms": 0.961,
+     "warm_cpu_ms": 0.9584999999999999,
+     "warm_mem_kib": 1191.0703125
+    },
+    {
+     "first": {
+      "client_ms": 63.85162599963223,
+      "wall_ms": 62.827,
+      "cpu_ms": 62.823,
+      "mem_kib": 3027.8125
+     },
+     "next_max_wall_ms": 2.304,
+     "next_max_mem_kib": 1302.5390625,
+     "warm_wall_ms": 0.978,
+     "warm_cpu_ms": 0.9764999999999999,
+     "warm_mem_kib": 1191.0703125
+    }
+   ]
+  }
+ }
+}

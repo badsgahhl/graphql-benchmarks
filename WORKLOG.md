@@ -555,3 +555,28 @@ checks, 1 removed). The branch is now `408ecb76`; the commit ids here were updat
   first, then `up -d`.
 - The benchmark image installs graphql-php 15.49.3 (`app/composer.lock`). The description of the pull
   request said 15.50, which no result file records; it now names the locked dependencies instead.
+
+### Measurements on the workstation
+
+All runs of `results/` again, on this machine, into `results/workstation/` (see the README there for the
+conditions). The machine was otherwise idle, Windows power plan "High performance". Commands:
+`scripts/compile-bench.py`, `matrix.py`, `coldstart.py`, `shop.py`, `ladder.py` with the arguments of the
+cloud runs; for `compile-opcache-jit` the JIT settings (`opcache.jit=tracing`,
+`opcache.jit_buffer_size=128M`) are an assumption, the cloud run did not record them.
+
+- A/A (both sides on `master`): CPU per request -1 to +0 %, peak heap 0 %, wrk -2 to +1 %, compile -1 %.
+  The cloud VM had about 2 % and 5 to 10 %.
+- The workstation needs 30 to 40 % less time for the same work; only relative values are compared.
+- Confirmed: compile path (ladder c00 -> c11: -85 % wall, 173.9 -> 89.2 MiB, container 12.8 -> 1.7 MiB),
+  YAML request path (CPU -3 to -18 %, heap -26 to -38 %), runtime matrix (relative gain the same in all
+  OPcache configurations, peak heap per request equal to the cloud in every cell), shop (preload + JIT:
+  CPU -8 to -10 %, with the document cache -20 to -27 %), cold starts, regression 122/122 per schema.
+- Smaller than in the cloud: CPU per request of the attribute schema, ladder c00 -> c11 -28 to -37 %
+  (cloud -37 to -46 %), matrix with OPcache -29 to -38 % (cloud -33 to -40 %). Peak heap is the same.
+  On the workstation ladder and matrix agree within 1 to 2 points, in the cloud they were up to 6 points
+  apart.
+- Peak heap of the compile ladder differs from the cloud from c08 on (c08 145.2 instead of 135.7 MiB,
+  c09 140.4 / 136.5, c10 101.1 / 96.7, c11 89.2 / 90.3); c00 to c07 are equal, and every value is the
+  same in all 5 rounds. The commits before the rewrite (up to `d6630410`) give exactly the same values
+  on the workstation (`ladder-compile-1000-pre-rewrite.md`), so the fixups are not the cause. The
+  difference comes from the environment; the PHP patch version of the cloud image was not recorded.
