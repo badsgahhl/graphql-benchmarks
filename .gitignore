@@ -10,4 +10,5 @@
 /results/logs/
 /results/*.folded
 /results/*.memlog.csv
-/scripts/__pycache__/
+__pycache__/
+/pr-body.md

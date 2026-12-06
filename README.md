@@ -40,6 +40,8 @@ measured, changed and rejected, in order.
 | `docker/mariadb/init.sql` | Schema and deterministic seed of the shop: 5 000 products, 2 000 customers, 30 000 reviews, 20 000 orders |
 | `queries/`, `queries/shop/` | The GraphQL requests of the scenarios |
 | `scripts/` | Benchmark drivers and report helpers (Python 3, standard library only) |
+| `reset-audit/` | The bundle in a long-running runtime: audit tests, runner and findings |
+| `pr/` | Generator of the pull request description from `results/` |
 
 ## Run
 
