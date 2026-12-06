@@ -14,7 +14,7 @@ that no number in it is typed by hand.
 
 ```sh
 python3 pr/build_sections.py
-python3 pr/build_pr.py --tests "899 tests, 3445 assertions" > pr-body.md
+python3 pr/build_pr.py --tests "899 tests, 3452 assertions" > pr-body.md
 wc -m pr-body.md        # GitHub accepts 65536 characters
 gh pr edit 1 --repo badsgahhl/GraphQLBundle --body-file pr-body.md
 ```

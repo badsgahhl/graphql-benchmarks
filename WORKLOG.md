@@ -510,3 +510,48 @@ survives real I/O, smaller in relative terms than in the synthetic scenarios, as
 passes on baseline and optimized: 5 round trips, none when repeated in the same request, 5 again
 after a reset. The image was rebuilt for this after all measurements; under FPM the method is never
 called, and the seven shop operations still answer identically on the three variants.
+
+## Phase 4 - re-check on a workstation (2026-12-06)
+
+### Environment
+
+- Windows 11 with WSL2 (Ubuntu 26.04, kernel 6.18), Docker Engine 29.1.3 inside the distro. Docker Desktop
+  was switched off: its host network is not the network of the distro, a container with
+  `network_mode: host` did not answer from the distro or from Windows.
+- Intel i7-13700K (8 performance + 8 efficiency cores, 24 threads), 32 GiB; the WSL VM sees 24 vCPU and
+  15 GiB. Tests and static analysis run in `php:8.x-cli` containers.
+
+### Commits rewritten
+
+Author and committer of the 12 commits of the branch are now the owner of the fork. Trees, author dates
+and subjects are unchanged; the session trailer was dropped, `Co-Authored-By` kept.
+
+### Two findings, fixed in the commit they belong to (fixup + autosquash)
+
+1. c05: `ExecutorDocumentCacheTest::testQueryComplexityIsCheckedOnEveryRequest` failed with graphql-php
+   15.51.0 and later (a fresh `composer install` takes 15.52.1). Since 15.51 graphql-php checks the
+   complexity of the global `QueryComplexity` rule in a step of its own after validation and no longer
+   hands the variables to that rule, so `getRawVariableValues()` stays empty. The limit itself still
+   applies, with and without the document cache: the rest of the test is unchanged and passes. The
+   assertion on the internal state was removed. With 15.50.0 the original suite passed.
+2. phpstan, PHP 8.1 as in the CI of the repository: `master` 0 errors, the branch 54 (11 in `src/`,
+   43 in `tests/`), in c02, c03, c04, c05, c07, c08 and c10. Fixed with type information only (`@var`,
+   `@return`, typed locals; `Executor::getPool()` returns nothing but a pool) and five
+   `@phpstan-ignore-next-line`, each with its reason above it: two test members that are unused on
+   purpose, a type name where the docblock of `GraphQLServices::getType()` asks for a class name, and two
+   counters incremented by a closure. With PHP 8.3 and current dependencies `master` and the branch report
+   the same 33 errors.
+
+Every commit is green on PHP 8.3 / Symfony 7.4 / graphql-php 15.52.1, phpstan clean on PHP 8.1 /
+Symfony 6.4, php-cs-fixer clean (716 / 739 / 757 / 764 / 803 / 806 / 815 / 840 / 854 / 897 / 899 / 899
+tests). Final tree: 899 tests, 3452 assertions on PHP 8.3 and on PHP 8.1 (8 assertions added by the type
+checks, 1 removed). The branch is now `408ecb76`; the commit ids here were updated with
+`pr/update-shas.py`.
+
+### Notes
+
+- `docker compose up -d --build` builds the one image of the three FPM services three times at once;
+  with Compose 5.8 two of the builds fail with "image already exists". `docker compose build fpm-baseline`
+  first, then `up -d`.
+- The benchmark image installs graphql-php 15.49.3 (`app/composer.lock`). The description of the pull
+  request said 15.50, which no result file records; it now names the locked dependencies instead.

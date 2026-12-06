@@ -25,4 +25,4 @@ is already used on `master`). Accepted as is: `unserialize()` of the packed conf
 - The document cache trusts `container.build_id`: a schema that differs between requests of the same
   build in another way than `public` expressions needs `validation: false` (documented).
 - Lazy fields: code calling `$type->config['fields']()` after the type was loaded gets closures.
-- Not run: other PHP / Symfony / graphql-php versions, phpstan (see "Not covered").
+- Not run: other PHP / Symfony versions and the lowest dependencies (see "Not covered").

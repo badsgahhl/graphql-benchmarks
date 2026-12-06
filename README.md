@@ -159,7 +159,7 @@ the benchmark machine is not the subject. Everything shares the same cores: comp
 ## Results
 
 Measured on a 4 vCPU VM, PHP 8.4, Symfony 7.4, graphql-php 15. `baseline` = `19d06d30` (fork `master`),
-`optimized` = `perf/fpm-high-throughput` (`d6630410`), `cached` = optimized with the document cache on
+`optimized` = `perf/fpm-high-throughput` (`408ecb76`), `cached` = optimized with the document cache on
 APCu. Raw numbers are the `.json` files next to each table. `WORKLOG.md` has the history, including the
 measurement errors that were found and fixed on the way.
 

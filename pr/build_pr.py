@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Assembles the PR description from pr-body.tpl.md, pr_commits.py, pr_sections/ and the ladder results.
 
-  pr/build_pr.py --tests "899 tests, 3445 assertions" > pr/pr-body.md
+  pr/build_pr.py --tests "899 tests, 3452 assertions" > pr/pr-body.md
 """
 import argparse, json, os, re, sys
 
@@ -165,7 +165,7 @@ def summary():
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--tests', default='899 tests, 3445 assertions')
+    ap.add_argument('--tests', default='899 tests, 3452 assertions')
     ap.add_argument('--notes', default=os.path.join(HERE, 'pr_notes.json'), help='JSON: {"c09": "markdown appended to the benchmarks of the commit", "summary": "...", "after": "..."}')
     args = ap.parse_args()
     notes = json.load(open(args.notes)) if os.path.exists(args.notes) else {}

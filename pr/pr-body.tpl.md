@@ -62,15 +62,14 @@ Benchmark application and all scripts: **https://github.com/badsgahhl/graphql-be
 @@SECTION:decision@@
 ## Not covered
 
-- phpstan could not be installed in the sandbox the work was done in; php-cs-fixer is clean.
-- Run on PHP 8.4 / Symfony 7.4 / graphql-php 15.50 only (unit tests also on PHP 8.3). The code sticks to
-  what the bundle already requires (PHP ≥ 8.1, Symfony 5.4 – 8), but the other combinations and the
-  lowest dependencies were not run: CI of the repository has to say.
+- Tests: every commit on PHP 8.3 / Symfony 7.4 / graphql-php 15.52, the last one also on PHP 8.1 /
+  Symfony 6.4. phpstan (PHP 8.1, as in the CI of the repository) and php-cs-fixer are clean on every
+  commit. Benchmarks: PHP 8.4 / Symfony 7.4 with the dependencies locked by the benchmark application.
+  The code sticks to what the bundle already requires (PHP ≥ 8.1, Symfony 5.4 – 8), but the other
+  combinations and the lowest dependencies were not run: CI of the repository has to say.
 - Load generator, MariaDB and Memcached run on the same 4 cores as PHP-FPM: throughput and latency are
   indications. CPU time and peak heap per request are measured in-process and are the numbers to compare.
 - Long-running runtimes were not benchmarked. The bundle does not answer a second request there today,
   on `master` and on this branch alike (see the reset audit).
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
-
-https://claude.ai/code/session_014u4iATQfBWayGuReoJTqSn
