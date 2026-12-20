@@ -1,0 +1,140 @@
+[
+ {
+  "env": "prod",
+  "rounds": 5,
+  "samples": [
+   {
+    "wall_ms": 8080.353396,
+    "cpu_ms": 8083.954,
+    "heap_peak": 188069496,
+    "heap_peak_real": 221659136,
+    "rss_peak": 249286656
+   },
+   {
+    "wall_ms": 8121.477827,
+    "cpu_ms": 8121.647,
+    "heap_peak": 188069496,
+    "heap_peak_real": 221659136,
+    "rss_peak": 248881152
+   },
+   {
+    "wall_ms": 8639.048679,
+    "cpu_ms": 8640.395,
+    "heap_peak": 188069496,
+    "heap_peak_real": 221659136,
+    "rss_peak": 249094144
+   },
+   {
+    "wall_ms": 8610.215151,
+    "cpu_ms": 8614.568,
+    "heap_peak": 188069496,
+    "heap_peak_real": 221659136,
+    "rss_peak": 249311232
+   },
+   {
+    "wall_ms": 8187.129826,
+    "cpu_ms": 8184.972,
+    "heap_peak": 188069496,
+    "heap_peak_real": 221659136,
+    "rss_peak": 249057280
+   }
+  ],
+  "median": {
+   "wall_ms": 8187.129826,
+   "cpu_ms": 8184.972,
+   "heap_peak": 188069496,
+   "heap_peak_real": 221659136,
+   "rss_peak": 249094144
+  },
+  "artifacts": {
+   "container": {
+    "bytes": 15570148,
+    "files": 7
+   },
+   "container_php": {
+    "bytes": 13746493,
+    "files": 2
+   },
+   "type_definitions": {
+    "bytes": 9443758,
+    "files": 3004
+   },
+   "cache_total": {
+    "bytes": 25564927,
+    "files": 3119
+   }
+  },
+  "definitions_hash": "4e5828fb21a87adc15bf4be6827af47d",
+  "variant": "baseline",
+  "entities": 1000
+ },
+ {
+  "env": "prod",
+  "rounds": 5,
+  "samples": [
+   {
+    "wall_ms": 8103.488509,
+    "cpu_ms": 8105.119,
+    "heap_peak": 188069496,
+    "heap_peak_real": 221659136,
+    "rss_peak": 249147392
+   },
+   {
+    "wall_ms": 8127.820948,
+    "cpu_ms": 8130.072,
+    "heap_peak": 188069496,
+    "heap_peak_real": 221659136,
+    "rss_peak": 249036800
+   },
+   {
+    "wall_ms": 7923.148114,
+    "cpu_ms": 7927.317,
+    "heap_peak": 188069496,
+    "heap_peak_real": 221659136,
+    "rss_peak": 248762368
+   },
+   {
+    "wall_ms": 8029.256143,
+    "cpu_ms": 8029.773,
+    "heap_peak": 188069496,
+    "heap_peak_real": 221659136,
+    "rss_peak": 249257984
+   },
+   {
+    "wall_ms": 7970.233345,
+    "cpu_ms": 7975.359,
+    "heap_peak": 188069496,
+    "heap_peak_real": 221659136,
+    "rss_peak": 249016320
+   }
+  ],
+  "median": {
+   "wall_ms": 8029.256143,
+   "cpu_ms": 8029.773,
+   "heap_peak": 188069496,
+   "heap_peak_real": 221659136,
+   "rss_peak": 249036800
+  },
+  "artifacts": {
+   "container": {
+    "bytes": 15570148,
+    "files": 7
+   },
+   "container_php": {
+    "bytes": 13746493,
+    "files": 2
+   },
+   "type_definitions": {
+    "bytes": 9443758,
+    "files": 3004
+   },
+   "cache_total": {
+    "bytes": 25564927,
+    "files": 3119
+   }
+  },
+  "definitions_hash": "4e5828fb21a87adc15bf4be6827af47d",
+  "variant": "aa",
+  "entities": 1000
+ }
+]

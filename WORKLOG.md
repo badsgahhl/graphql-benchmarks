@@ -599,3 +599,30 @@ behaviour of `master` (`generated_types_as_services: true`, `expose_types_config
 
 So with the old behaviour as default the compile time still drops by about 80 % (commits 6 and 7); the
 lower memory and the small container come only with the two options.
+
+## Phase 5 - branch rebased on master with pull request 1241 (2026-12-20)
+
+Upstream merged pull request 1241 (resettable schemas) with a last commit that makes the generated type services
+non-shared, which fixes the `public` finding of the reset audit for `resettable: true`. With the default
+`resettable: false`, `master` now fails at the second request of a worker ("Type loader returns
+different instance"): the kept schema holds the old type instances.
+
+The branch was rebased on `233664ee` (local branch `p1-rebase` of the bundle). Conflicts in commits 2,
+4, 8 and 10; the resolutions keep the reset behaviour of `master` (the reset audit gives the same
+result as on `master`), `setSolutionsFactory()` of commit 8 is now `setSolutionsFromFactory()`. Fixed
+in the commits they belong to: the type leak of commit 3 on PHP < 8.3, invalid documents stored by the
+document cache without cached validation (commit 5), and the documentation of what commit 10 cannot
+detect. The options of commits 8 and 10 now keep the old behaviour by default (opt-in with `false`);
+the functional test apps run the opt-in paths, the inheritance app the defaults. Every commit: tests on
+PHP 8.3, phpstan on PHP 8.1, php-cs-fixer clean; last commit also tested on PHP 8.1 (933 tests). The 744
+tests of `master` pass unchanged against the branch.
+
+`app/config/packages/graphql_bc_options.php` takes "0" for the opt-in now. Measurements in
+`results/workstation-rebased/`, the machine was in use besides (A/A -1 to +1 %, compile -2 %):
+
+- request path: YAML CPU -3 to -18 %, heap -26 to -37 %; attribute schema CPU -27 to -36 %, heap -31
+  to -40 % (ladder c00 -> c11), as before the rebase
+- `cache:warmup` at 4002 attribute classes, defaults: -80 % wall, heap -6 %, container 12.9 MiB
+  (`master` 13.1 MiB); both options opted in: -84 %, heap -50 %, container 1.7 MiB
+- shop with preload + JIT: CPU -6 to -9 %, with the document cache -17 to -25 %; mix +10 % / +16 %
+- the heap of `master` itself grew with pull request 1241 (compile 179.4 instead of 173.9 MiB at 1000 entities)

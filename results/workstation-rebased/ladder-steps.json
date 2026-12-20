@@ -1,0 +1,74 @@
+[
+ {
+  "name": "c00",
+  "sha": "233664ee",
+  "subject": "base",
+  "src": "bundle/ladder/c00-233664ee/src"
+ },
+ {
+  "name": "c01",
+  "sha": "8d103f14",
+  "subject": "Load the generated class map on kernel boot without the type generator",
+  "src": "bundle/ladder/c01-8d103f14/src"
+ },
+ {
+  "name": "c02",
+  "sha": "72505db4",
+  "subject": "Register types, queries and mutations as constant maps behind a service locator",
+  "src": "bundle/ladder/c02-72505db4/src"
+ },
+ {
+  "name": "c03",
+  "sha": "e1ec2f96",
+  "subject": "Build field definitions only for the fields a query uses",
+  "src": "bundle/ladder/c03-e1ec2f96/src"
+ },
+ {
+  "name": "c04",
+  "sha": "4788f44c",
+  "subject": "Trim the per-field overhead of resolver wrappers and the default resolver",
+  "src": "bundle/ladder/c04-4788f44c/src"
+ },
+ {
+  "name": "c05",
+  "sha": "5993c0e7",
+  "subject": "Add an opt-in cache for parsed and validated documents",
+  "src": "bundle/ladder/c05-5993c0e7/src"
+ },
+ {
+  "name": "c06",
+  "sha": "258fcf2a",
+  "subject": "Index attribute metadata instead of rescanning it for every type",
+  "src": "bundle/ladder/c06-258fcf2a/src"
+ },
+ {
+  "name": "c07",
+  "sha": "26dba426",
+  "subject": "Generate types once per cache warmup and only write changed files",
+  "src": "bundle/ladder/c07-26dba426/src"
+ },
+ {
+  "name": "c08",
+  "sha": "4434fae1",
+  "subject": "Register generated types as one class map instead of one service per type",
+  "src": "bundle/ladder/c08-4434fae1/src"
+ },
+ {
+  "name": "c09",
+  "sha": "b20654c9",
+  "subject": "Process the types configuration in chunks",
+  "src": "bundle/ladder/c09-b20654c9/src"
+ },
+ {
+  "name": "c10",
+  "sha": "ad9d1dd4",
+  "subject": "Hand the types configuration to the generator packed instead of as a parameter",
+  "src": "bundle/ladder/c10-ad9d1dd4/src"
+ },
+ {
+  "name": "c11",
+  "sha": "c313a0bd",
+  "subject": "Bound the caches used while generating types",
+  "src": "bundle/ladder/c11-c313a0bd/src"
+ }
+]
