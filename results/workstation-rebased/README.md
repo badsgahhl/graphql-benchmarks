@@ -24,3 +24,11 @@ Files:
 | `matrix-*.md` | request path with OPcache and with OPcache + preload + JIT, including the document cache |
 | `shop.md` | shop scenarios |
 | `aa-*.md` | A/A runs, `master` on both sides |
+
+Measured later for the small upstream pull requests, each commit alone on top of `master` `f643c712`:
+
+| File | Content |
+|---|---|
+| `compile-c06-alone.md` | commit 6 (attribute metadata index) against `master` |
+| `compile-c09-c11-alone.md` | commits 9 and 11 against `master`: use the heap and RSS columns only, the machine was busy (`master` took 11.0 s instead of about 8 s, single values vary by up to 40 %) |
+| `memlog-c09-c11/` | heap sampled every 10 ms during one `cache:warmup` per variant, summarised with `scripts/memlog.py` |
