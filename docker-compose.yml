@@ -48,6 +48,8 @@ services:
         environment:
             <<: *env
             BENCH_VARIANT: optimized
+            # options of the branch for the optimized variant only (see config/packages/graphql_bc_options.php)
+            BENCH_TYPES_AS_SERVICES: ${OPTIMIZED_TYPES_AS_SERVICES:-}
         volumes:
             - sock:/sock
             - ./results/logs:/var/log/bench
