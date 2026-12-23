@@ -1,0 +1,416 @@
+[
+ {
+  "env": "dev",
+  "rounds": 5,
+  "samples": [
+   {
+    "wall_ms": 821.529461,
+    "cpu_ms": 826.318,
+    "heap_peak": 85849112,
+    "heap_peak_real": 103284736,
+    "rss_peak": 131137536
+   },
+   {
+    "wall_ms": 802.784366,
+    "cpu_ms": 808.821,
+    "heap_peak": 85849096,
+    "heap_peak_real": 103284736,
+    "rss_peak": 131166208
+   },
+   {
+    "wall_ms": 806.719657,
+    "cpu_ms": 811.002,
+    "heap_peak": 85849096,
+    "heap_peak_real": 103284736,
+    "rss_peak": 131084288
+   },
+   {
+    "wall_ms": 763.553369,
+    "cpu_ms": 768.084,
+    "heap_peak": 85645640,
+    "heap_peak_real": 103284736,
+    "rss_peak": 131043328
+   },
+   {
+    "wall_ms": 840.170754,
+    "cpu_ms": 843.524,
+    "heap_peak": 85645640,
+    "heap_peak_real": 103284736,
+    "rss_peak": 130912256
+   }
+  ],
+  "median": {
+   "wall_ms": 806.719657,
+   "cpu_ms": 811.002,
+   "heap_peak": 85849096,
+   "heap_peak_real": 103284736,
+   "rss_peak": 131084288
+  },
+  "artifacts": {
+   "container": {
+    "bytes": 15826058,
+    "files": 13
+   },
+   "container_php": {
+    "bytes": 8570636,
+    "files": 4
+   },
+   "type_definitions": {
+    "bytes": 2833640,
+    "files": 904
+   },
+   "cache_total": {
+    "bytes": 19293510,
+    "files": 1028
+   }
+  },
+  "definitions_hash": "5d39d894b6ed473ca8498f832d67d741",
+  "variant": "master",
+  "entities": 300
+ },
+ {
+  "env": "dev",
+  "rounds": 5,
+  "samples": [
+   {
+    "wall_ms": 783.13442,
+    "cpu_ms": 785.434,
+    "heap_peak": 85645656,
+    "heap_peak_real": 103284736,
+    "rss_peak": 131059712
+   },
+   {
+    "wall_ms": 752.053766,
+    "cpu_ms": 757.796,
+    "heap_peak": 85645640,
+    "heap_peak_real": 103284736,
+    "rss_peak": 131194880
+   },
+   {
+    "wall_ms": 808.188632,
+    "cpu_ms": 813.349,
+    "heap_peak": 85645640,
+    "heap_peak_real": 103284736,
+    "rss_peak": 130994176
+   },
+   {
+    "wall_ms": 863.001064,
+    "cpu_ms": 868.444,
+    "heap_peak": 85645640,
+    "heap_peak_real": 103284736,
+    "rss_peak": 130879488
+   },
+   {
+    "wall_ms": 851.659982,
+    "cpu_ms": 855.385,
+    "heap_peak": 85645640,
+    "heap_peak_real": 103284736,
+    "rss_peak": 131170304
+   }
+  ],
+  "median": {
+   "wall_ms": 808.188632,
+   "cpu_ms": 813.349,
+   "heap_peak": 85645640,
+   "heap_peak_real": 103284736,
+   "rss_peak": 131059712
+  },
+  "artifacts": {
+   "container": {
+    "bytes": 15826058,
+    "files": 13
+   },
+   "container_php": {
+    "bytes": 8570636,
+    "files": 4
+   },
+   "type_definitions": {
+    "bytes": 2833640,
+    "files": 904
+   },
+   "cache_total": {
+    "bytes": 19293510,
+    "files": 1028
+   }
+  },
+  "definitions_hash": "5d39d894b6ed473ca8498f832d67d741",
+  "variant": "master-aa",
+  "entities": 300
+ },
+ {
+  "env": "dev",
+  "rounds": 5,
+  "samples": [
+   {
+    "wall_ms": 744.006502,
+    "cpu_ms": 750.246,
+    "heap_peak": 85664224,
+    "heap_peak_real": 103284736,
+    "rss_peak": 131026944
+   },
+   {
+    "wall_ms": 778.544256,
+    "cpu_ms": 785.146,
+    "heap_peak": 85664208,
+    "heap_peak_real": 103284736,
+    "rss_peak": 130990080
+   },
+   {
+    "wall_ms": 811.821585,
+    "cpu_ms": 818.354,
+    "heap_peak": 85664208,
+    "heap_peak_real": 103284736,
+    "rss_peak": 131174400
+   },
+   {
+    "wall_ms": 778.72687,
+    "cpu_ms": 784.995,
+    "heap_peak": 85664208,
+    "heap_peak_real": 103284736,
+    "rss_peak": 130961408
+   },
+   {
+    "wall_ms": 820.264487,
+    "cpu_ms": 826.451,
+    "heap_peak": 85867664,
+    "heap_peak_real": 103284736,
+    "rss_peak": 131153920
+   }
+  ],
+  "median": {
+   "wall_ms": 778.72687,
+   "cpu_ms": 785.146,
+   "heap_peak": 85664208,
+   "heap_peak_real": 103284736,
+   "rss_peak": 131026944
+  },
+  "artifacts": {
+   "container": {
+    "bytes": 15826058,
+    "files": 13
+   },
+   "container_php": {
+    "bytes": 8570636,
+    "files": 4
+   },
+   "type_definitions": {
+    "bytes": 2833640,
+    "files": 904
+   },
+   "cache_total": {
+    "bytes": 19293510,
+    "files": 1028
+   }
+  },
+  "definitions_hash": "5d39d894b6ed473ca8498f832d67d741",
+  "variant": "pr-7b",
+  "entities": 300
+ },
+ {
+  "env": "dev",
+  "rounds": 5,
+  "samples": [
+   {
+    "wall_ms": 2332.965092,
+    "cpu_ms": 2335.115,
+    "heap_peak": 236116440,
+    "heap_peak_real": 284577792,
+    "rss_peak": 309596160
+   },
+   {
+    "wall_ms": 2320.099994,
+    "cpu_ms": 2326.8959999999997,
+    "heap_peak": 236116424,
+    "heap_peak_real": 284577792,
+    "rss_peak": 309903360
+   },
+   {
+    "wall_ms": 2421.03791,
+    "cpu_ms": 2422.754,
+    "heap_peak": 235410376,
+    "heap_peak_real": 282480640,
+    "rss_peak": 309190656
+   },
+   {
+    "wall_ms": 2327.144381,
+    "cpu_ms": 2332.225,
+    "heap_peak": 236116424,
+    "heap_peak_real": 284577792,
+    "rss_peak": 310009856
+   },
+   {
+    "wall_ms": 2353.844354,
+    "cpu_ms": 2353.202,
+    "heap_peak": 235410376,
+    "heap_peak_real": 282480640,
+    "rss_peak": 309133312
+   }
+  ],
+  "median": {
+   "wall_ms": 2332.965092,
+   "cpu_ms": 2335.115,
+   "heap_peak": 236116424,
+   "heap_peak_real": 284577792,
+   "rss_peak": 309596160
+  },
+  "artifacts": {
+   "container": {
+    "bytes": 50277901,
+    "files": 13
+   },
+   "container_php": {
+    "bytes": 27508436,
+    "files": 4
+   },
+   "type_definitions": {
+    "bytes": 9443740,
+    "files": 3004
+   },
+   "cache_total": {
+    "bytes": 60355453,
+    "files": 3128
+   }
+  },
+  "definitions_hash": "b34408142eea6ec1a2b37147f9a65225",
+  "variant": "master",
+  "entities": 1000
+ },
+ {
+  "env": "dev",
+  "rounds": 5,
+  "samples": [
+   {
+    "wall_ms": 2361.734069,
+    "cpu_ms": 2365.237,
+    "heap_peak": 236116440,
+    "heap_peak_real": 284577792,
+    "rss_peak": 310149120
+   },
+   {
+    "wall_ms": 2304.328822,
+    "cpu_ms": 2307.087,
+    "heap_peak": 236116424,
+    "heap_peak_real": 284577792,
+    "rss_peak": 310308864
+   },
+   {
+    "wall_ms": 2358.973326,
+    "cpu_ms": 2360.826,
+    "heap_peak": 236116424,
+    "heap_peak_real": 284577792,
+    "rss_peak": 309952512
+   },
+   {
+    "wall_ms": 2332.152172,
+    "cpu_ms": 2336.634,
+    "heap_peak": 235410376,
+    "heap_peak_real": 282480640,
+    "rss_peak": 309264384
+   },
+   {
+    "wall_ms": 2313.034477,
+    "cpu_ms": 2319.5119999999997,
+    "heap_peak": 236116424,
+    "heap_peak_real": 284577792,
+    "rss_peak": 309829632
+   }
+  ],
+  "median": {
+   "wall_ms": 2332.152172,
+   "cpu_ms": 2336.634,
+   "heap_peak": 236116424,
+   "heap_peak_real": 284577792,
+   "rss_peak": 309952512
+  },
+  "artifacts": {
+   "container": {
+    "bytes": 50277901,
+    "files": 13
+   },
+   "container_php": {
+    "bytes": 27508436,
+    "files": 4
+   },
+   "type_definitions": {
+    "bytes": 9443740,
+    "files": 3004
+   },
+   "cache_total": {
+    "bytes": 60355453,
+    "files": 3128
+   }
+  },
+  "definitions_hash": "b34408142eea6ec1a2b37147f9a65225",
+  "variant": "master-aa",
+  "entities": 1000
+ },
+ {
+  "env": "dev",
+  "rounds": 5,
+  "samples": [
+   {
+    "wall_ms": 2302.8874,
+    "cpu_ms": 2303.804,
+    "heap_peak": 235428960,
+    "heap_peak_real": 282480640,
+    "rss_peak": 309141504
+   },
+   {
+    "wall_ms": 2281.484218,
+    "cpu_ms": 2286.859,
+    "heap_peak": 236134992,
+    "heap_peak_real": 284577792,
+    "rss_peak": 309645312
+   },
+   {
+    "wall_ms": 2284.066376,
+    "cpu_ms": 2290.998,
+    "heap_peak": 235428944,
+    "heap_peak_real": 282480640,
+    "rss_peak": 309243904
+   },
+   {
+    "wall_ms": 2311.816065,
+    "cpu_ms": 2317.107,
+    "heap_peak": 236134992,
+    "heap_peak_real": 284577792,
+    "rss_peak": 309735424
+   },
+   {
+    "wall_ms": 2314.197126,
+    "cpu_ms": 2319.516,
+    "heap_peak": 236134992,
+    "heap_peak_real": 284577792,
+    "rss_peak": 309895168
+   }
+  ],
+  "median": {
+   "wall_ms": 2302.8874,
+   "cpu_ms": 2303.804,
+   "heap_peak": 236134992,
+   "heap_peak_real": 284577792,
+   "rss_peak": 309645312
+  },
+  "artifacts": {
+   "container": {
+    "bytes": 50277901,
+    "files": 13
+   },
+   "container_php": {
+    "bytes": 27508436,
+    "files": 4
+   },
+   "type_definitions": {
+    "bytes": 9443740,
+    "files": 3004
+   },
+   "cache_total": {
+    "bytes": 60355453,
+    "files": 3128
+   }
+  },
+  "definitions_hash": "b34408142eea6ec1a2b37147f9a65225",
+  "variant": "pr-7b",
+  "entities": 1000
+ }
+]

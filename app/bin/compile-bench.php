@@ -12,6 +12,8 @@
  *
  * BENCH_COMPILE_REBUILD=1 measures a rebuild instead of a cold build: the cache is built once (not
  * measured), then every round edits one attribute class and runs cache:warmup on the existing cache.
+ *
+ * BENCH_COMPILE_COMMAND replaces cache:warmup as the measured console command (e.g. "about").
  */
 $env = $argv[1] ?? 'prod';
 $rounds = max(1, (int) ($argv[2] ?? 5));
@@ -60,7 +62,10 @@ for ($i = $rebuild ? -1 : 0; $i < $rounds + 1; ++$i) {
         $childEnv['BENCH_COMPILE_PROFILE'] = $profile;
         $childEnv['BENCH_COMPILE_MEMLOG'] = preg_replace('/\.folded$/', '', $profile).'.memlog.csv';
     }
-    array_push($cmd, $root.'/bin/console', 'cache:warmup', '--env='.$env);
+    $command = trim((string) getenv('BENCH_COMPILE_COMMAND')) ?: 'cache:warmup';
+    // the cache is always built by cache:warmup first, the rounds run the measured command
+    array_push($cmd, $root.'/bin/console', ...explode(' ', ($rebuild && -1 === $i) ? 'cache:warmup' : $command));
+    $cmd[] = '--env='.$env;
     $process = proc_open($cmd, [1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes, $root, $childEnv);
     $stdout = stream_get_contents($pipes[1]);
     $stderr = stream_get_contents($pipes[2]);

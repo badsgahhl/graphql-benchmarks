@@ -1,0 +1,209 @@
+[
+ {
+  "env": "dev",
+  "rounds": 5,
+  "samples": [
+   {
+    "wall_ms": 21778.979036,
+    "cpu_ms": 4078.541,
+    "heap_peak": 235410392,
+    "heap_peak_real": 282480640,
+    "rss_peak": 308957184
+   },
+   {
+    "wall_ms": 22022.908282,
+    "cpu_ms": 4135.367,
+    "heap_peak": 236116424,
+    "heap_peak_real": 284577792,
+    "rss_peak": 310128640
+   },
+   {
+    "wall_ms": 22172.498538,
+    "cpu_ms": 4210.048,
+    "heap_peak": 235410376,
+    "heap_peak_real": 282480640,
+    "rss_peak": 308977664
+   },
+   {
+    "wall_ms": 21968.134448,
+    "cpu_ms": 4125.271,
+    "heap_peak": 235410376,
+    "heap_peak_real": 282480640,
+    "rss_peak": 309030912
+   },
+   {
+    "wall_ms": 21625.013389,
+    "cpu_ms": 4051.517,
+    "heap_peak": 236116424,
+    "heap_peak_real": 284577792,
+    "rss_peak": 309534720
+   }
+  ],
+  "median": {
+   "wall_ms": 21968.134448,
+   "cpu_ms": 4125.271,
+   "heap_peak": 235410392,
+   "heap_peak_real": 282480640,
+   "rss_peak": 309030912
+  },
+  "artifacts": {
+   "container": {
+    "bytes": 50277901,
+    "files": 13
+   },
+   "container_php": {
+    "bytes": 27508436,
+    "files": 4
+   },
+   "type_definitions": {
+    "bytes": 9443740,
+    "files": 3004
+   },
+   "cache_total": {
+    "bytes": 60355453,
+    "files": 3128
+   }
+  },
+  "definitions_hash": "b34408142eea6ec1a2b37147f9a65225",
+  "variant": "master",
+  "entities": 1000
+ },
+ {
+  "env": "dev",
+  "rounds": 5,
+  "samples": [
+   {
+    "wall_ms": 21719.350453,
+    "cpu_ms": 4047.647,
+    "heap_peak": 236116440,
+    "heap_peak_real": 284577792,
+    "rss_peak": 310169600
+   },
+   {
+    "wall_ms": 26014.193978,
+    "cpu_ms": 4894.41,
+    "heap_peak": 236116424,
+    "heap_peak_real": 284577792,
+    "rss_peak": 310038528
+   },
+   {
+    "wall_ms": 25698.798605,
+    "cpu_ms": 5209.022,
+    "heap_peak": 236116424,
+    "heap_peak_real": 284577792,
+    "rss_peak": 309862400
+   },
+   {
+    "wall_ms": 25080.002359,
+    "cpu_ms": 4771.874,
+    "heap_peak": 236116424,
+    "heap_peak_real": 284577792,
+    "rss_peak": 310153216
+   },
+   {
+    "wall_ms": 24534.681654,
+    "cpu_ms": 4706.563,
+    "heap_peak": 236116424,
+    "heap_peak_real": 284577792,
+    "rss_peak": 309923840
+   }
+  ],
+  "median": {
+   "wall_ms": 25080.002359,
+   "cpu_ms": 4771.874,
+   "heap_peak": 236116424,
+   "heap_peak_real": 284577792,
+   "rss_peak": 310038528
+  },
+  "artifacts": {
+   "container": {
+    "bytes": 50277901,
+    "files": 13
+   },
+   "container_php": {
+    "bytes": 27508436,
+    "files": 4
+   },
+   "type_definitions": {
+    "bytes": 9443740,
+    "files": 3004
+   },
+   "cache_total": {
+    "bytes": 60355453,
+    "files": 3128
+   }
+  },
+  "definitions_hash": "b34408142eea6ec1a2b37147f9a65225",
+  "variant": "master-aa",
+  "entities": 1000
+ },
+ {
+  "env": "dev",
+  "rounds": 5,
+  "samples": [
+   {
+    "wall_ms": 23100.707515,
+    "cpu_ms": 4673.4529999999995,
+    "heap_peak": 235428960,
+    "heap_peak_real": 282480640,
+    "rss_peak": 309342208
+   },
+   {
+    "wall_ms": 22853.513519,
+    "cpu_ms": 4461.135,
+    "heap_peak": 236134992,
+    "heap_peak_real": 284577792,
+    "rss_peak": 309895168
+   },
+   {
+    "wall_ms": 22454.205393,
+    "cpu_ms": 4467.3330000000005,
+    "heap_peak": 236134992,
+    "heap_peak_real": 284577792,
+    "rss_peak": 310206464
+   },
+   {
+    "wall_ms": 21937.787901,
+    "cpu_ms": 4381.975,
+    "heap_peak": 236134992,
+    "heap_peak_real": 284577792,
+    "rss_peak": 309960704
+   },
+   {
+    "wall_ms": 22643.094593,
+    "cpu_ms": 4480.067,
+    "heap_peak": 235428944,
+    "heap_peak_real": 282480640,
+    "rss_peak": 308981760
+   }
+  ],
+  "median": {
+   "wall_ms": 22643.094593,
+   "cpu_ms": 4467.3330000000005,
+   "heap_peak": 236134992,
+   "heap_peak_real": 284577792,
+   "rss_peak": 309895168
+  },
+  "artifacts": {
+   "container": {
+    "bytes": 50277901,
+    "files": 13
+   },
+   "container_php": {
+    "bytes": 27508436,
+    "files": 4
+   },
+   "type_definitions": {
+    "bytes": 9443740,
+    "files": 3004
+   },
+   "cache_total": {
+    "bytes": 60355453,
+    "files": 3128
+   }
+  },
+  "definitions_hash": "b34408142eea6ec1a2b37147f9a65225",
+  "variant": "pr-7b",
+  "entities": 1000
+ }
+]

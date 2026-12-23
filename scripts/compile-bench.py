@@ -14,6 +14,10 @@ The first variant is the reference of the deltas. "baseline" and "optimized" def
 bundle/<name>/src (BASELINE_SRC / OPTIMIZED_SRC from the environment or .env override that).
 --php-ini adds settings to the measured PHP process, e.g. opcache.enable_cli=1.
 --rebuild measures what a developer waits for: cache:warmup after editing one attribute class.
+--command replaces cache:warmup, e.g. "about": in dev the next command or request rebuilds the
+container and runs the mandatory cache warmers once, cache:warmup runs them a second time.
+--var-dir puts var/ of the app on a host directory (one sub directory per variant), e.g. on a
+slower file system.
 """
 import argparse, json, os, subprocess, sys
 
@@ -46,9 +50,13 @@ def source_of(variant):
     return name, src
 
 
-def run(variant, src, entities, env, rounds, profile_dir, php_ini='', rebuild=False, extra_env=()):
+def run(variant, src, entities, env, rounds, profile_dir, php_ini='', rebuild=False, extra_env=(), command='cache:warmup', var_dir=None):
     profile = ''
     mounts = ['-v', f'{src}:/srv/bundle/src:ro', '-v', f'{ROOT}/app/bin:/srv/app/bin:ro', '-v', f'{ROOT}/app/config:/srv/app/config:ro']
+    if var_dir:
+        host_var = os.path.join(var_dir, variant)
+        os.makedirs(host_var, exist_ok=True)
+        mounts += ['-v', f'{host_var}:/srv/app/var']
     if profile_dir:
         os.makedirs(profile_dir, exist_ok=True)
         mounts += ['-v', f'{profile_dir}:/out']
@@ -59,7 +67,7 @@ def run(variant, src, entities, env, rounds, profile_dir, php_ini='', rebuild=Fa
         'composer dump-autoload --no-dev --classmap-authoritative --quiet && '
         f'php bin/compile-bench.php {env} {rounds} {profile}'
     )
-    cmd = ['docker', 'run', '--rm', '--network', 'host', '-e', 'BENCH_SCHEMA=attribute', '-e', f'BENCH_COMPILE_INI={php_ini}', '-e', f'BENCH_COMPILE_REBUILD={int(rebuild)}',
+    cmd = ['docker', 'run', '--rm', '--network', 'host', '-e', 'BENCH_SCHEMA=attribute', '-e', f'BENCH_COMPILE_INI={php_ini}', '-e', f'BENCH_COMPILE_REBUILD={int(rebuild)}', '-e', f'BENCH_COMPILE_COMMAND={command}',
            *[x for kv in extra_env for x in ('-e', kv)], *mounts,
            '--entrypoint', 'sh', 'gqlbundle-bench', '-c', script]
     proc = subprocess.run(cmd, capture_output=True, text=True)
@@ -82,6 +90,8 @@ def main():
     ap.add_argument('--rounds', type=int, default=5)
     ap.add_argument('--profile', action='store_true', help='record an excimer profile of one extra round')
     ap.add_argument('--rebuild', action='store_true', help='measure cache:warmup after editing one attribute class, on an existing cache (use with --envs dev)')
+    ap.add_argument('--command', default='cache:warmup', help='console command of each round, e.g. "about" (see above)')
+    ap.add_argument('--var-dir', help='host directory for var/ of the app, one sub directory per variant')
     ap.add_argument('--variant-env', action='append', default=[],
                     help='NAME=KEY=VALUE[,KEY=VALUE]: environment of one variant, e.g. the switches of config/packages/graphql_bc_options.php')
     ap.add_argument('--out', help='path prefix for .md and .json')
@@ -98,7 +108,7 @@ def main():
         for env in args.envs.split(','):
             for variant, src in variants:
                 r = run(variant, src, entities, env, args.rounds, os.path.join(ROOT, 'results') if args.profile else None, args.php_ini, args.rebuild,
-                        extra.get(variant, ()))
+                        extra.get(variant, ()), args.command, args.var_dir)
                 r.update(variant=variant, entities=entities)
                 results.append(r)
                 m, a = r['median'], r['artifacts']
