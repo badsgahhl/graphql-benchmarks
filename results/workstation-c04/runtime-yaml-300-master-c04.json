@@ -1,0 +1,146 @@
+{
+ "label": "master -> c04",
+ "args": {
+  "variants": "baseline=8081,optimized=8082",
+  "scenarios": "noop,ping,product,list,mutation",
+  "rounds": 3,
+  "requests": 300,
+  "duration": 0,
+  "conns": 8,
+  "threads": 2,
+  "label": "master -> c04",
+  "out": "/home/pascal/graphql-bench/graphql-benchmarks/results/workstation-c04/runtime-yaml-300-master-c04.json"
+ },
+ "summary": {
+  "noop": {
+   "baseline": {
+    "wall_ms_p50": 0.317,
+    "wall_ms_p90": 0.384,
+    "cpu_ms_p50": 0.315,
+    "cpu_ms_p10": 0.287,
+    "peak_mem_kib": 493.7421875,
+    "resp_bytes": 24,
+    "rps": null,
+    "rps_all": [],
+    "lat_p50_ms": null,
+    "lat_p99_ms": null
+   },
+   "optimized": {
+    "wall_ms_p50": 0.312,
+    "wall_ms_p90": 0.363,
+    "cpu_ms_p50": 0.31,
+    "cpu_ms_p10": 0.281,
+    "peak_mem_kib": 493.75,
+    "resp_bytes": 24,
+    "rps": null,
+    "rps_all": [],
+    "lat_p50_ms": null,
+    "lat_p99_ms": null
+   }
+  },
+  "ping": {
+   "baseline": {
+    "wall_ms_p50": 0.849,
+    "wall_ms_p90": 1.0395999999999999,
+    "cpu_ms_p50": 0.847,
+    "cpu_ms_p10": 0.789,
+    "peak_mem_kib": 1539.5078125,
+    "resp_bytes": 24,
+    "rps": null,
+    "rps_all": [],
+    "lat_p50_ms": null,
+    "lat_p99_ms": null
+   },
+   "optimized": {
+    "wall_ms_p50": 0.833,
+    "wall_ms_p90": 0.9759,
+    "cpu_ms_p50": 0.831,
+    "cpu_ms_p10": 0.78,
+    "peak_mem_kib": 1540.90625,
+    "resp_bytes": 24,
+    "rps": null,
+    "rps_all": [],
+    "lat_p50_ms": null,
+    "lat_p99_ms": null
+   }
+  },
+  "product": {
+   "baseline": {
+    "wall_ms_p50": 1.6085,
+    "wall_ms_p90": 1.9647999999999999,
+    "cpu_ms_p50": 1.606,
+    "cpu_ms_p10": 1.494,
+    "peak_mem_kib": 1703.9296875,
+    "resp_bytes": 1234,
+    "rps": null,
+    "rps_all": [],
+    "lat_p50_ms": null,
+    "lat_p99_ms": null
+   },
+   "optimized": {
+    "wall_ms_p50": 1.559,
+    "wall_ms_p90": 1.783,
+    "cpu_ms_p50": 1.557,
+    "cpu_ms_p10": 1.468,
+    "peak_mem_kib": 1706.5625,
+    "resp_bytes": 1234,
+    "rps": null,
+    "rps_all": [],
+    "lat_p50_ms": null,
+    "lat_p99_ms": null
+   }
+  },
+  "list": {
+   "baseline": {
+    "wall_ms_p50": 6.989,
+    "wall_ms_p90": 7.405399999999999,
+    "cpu_ms_p50": 6.987,
+    "cpu_ms_p10": 6.776,
+    "peak_mem_kib": 2129.4609375,
+    "resp_bytes": 46228,
+    "rps": null,
+    "rps_all": [],
+    "lat_p50_ms": null,
+    "lat_p99_ms": null
+   },
+   "optimized": {
+    "wall_ms_p50": 6.885,
+    "wall_ms_p90": 7.401,
+    "cpu_ms_p50": 6.8815,
+    "cpu_ms_p10": 6.663,
+    "peak_mem_kib": 2132.09375,
+    "resp_bytes": 46228,
+    "rps": null,
+    "rps_all": [],
+    "lat_p50_ms": null,
+    "lat_p99_ms": null
+   }
+  },
+  "mutation": {
+   "baseline": {
+    "wall_ms_p50": 0.976,
+    "wall_ms_p90": 1.1821,
+    "cpu_ms_p50": 0.9735,
+    "cpu_ms_p10": 0.928,
+    "peak_mem_kib": 1119.9453125,
+    "resp_bytes": 127,
+    "rps": null,
+    "rps_all": [],
+    "lat_p50_ms": null,
+    "lat_p99_ms": null
+   },
+   "optimized": {
+    "wall_ms_p50": 0.972,
+    "wall_ms_p90": 1.1435,
+    "cpu_ms_p50": 0.97,
+    "cpu_ms_p10": 0.92,
+    "peak_mem_kib": 1120.046875,
+    "resp_bytes": 127,
+    "rps": null,
+    "rps_all": [],
+    "lat_p50_ms": null,
+    "lat_p99_ms": null
+   }
+  }
+ }
+}
