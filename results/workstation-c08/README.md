@@ -14,3 +14,9 @@ that base. `c08` keeps the default (`true`), `c08-optin` sets it to `false`
 Result at 4002 classes, `prod`: peak heap -17 %, peak RSS -11 %, dumped container 12.9 -> 8.3 MiB, wall -4 %
 (-8 % in the swapped run). With the default nothing changes. The request path does not change (+-2 %, as
 the A/A run). For `runtime.md`, `docker-compose.yml` passes `OPTIMIZED_TYPES_AS_SERVICES` to `fpm-optimized`.
+
+Correction (2026-12-23): the first version of `runtime.md` was measured with an FPM image that predates
+`app/config/packages/graphql_bc_options.php`, so the option was not applied. `runtime.md` and
+`runtime-*.json` are from a second run with the file mounted into `fpm-optimized`; the dumped container was
+checked (14 -> 8.4 MiB, `setGeneratedTypes()` present). The result is the same: the request path does not
+change (+-1 %).

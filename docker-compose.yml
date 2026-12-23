@@ -50,10 +50,13 @@ services:
             BENCH_VARIANT: optimized
             # options of the branch for the optimized variant only (see config/packages/graphql_bc_options.php)
             BENCH_TYPES_AS_SERVICES: ${OPTIMIZED_TYPES_AS_SERVICES:-}
+            BENCH_EXPOSE_TYPES_CONFIG: ${OPTIMIZED_EXPOSE_TYPES_CONFIG:-}
         volumes:
             - sock:/sock
             - ./results/logs:/var/log/bench
             - ${OPTIMIZED_SRC:-./bundle/optimized/src}:/srv/bundle/src:ro
+            # the image predates this file: the switches of the branch options for the optimized variant
+            - ./app/config/packages/graphql_bc_options.php:/srv/app/config/packages/graphql_bc_options.php:ro
 
     fpm-cached:
         <<: *fpm
